@@ -2100,3 +2100,16 @@ aside button.active{box-shadow:inset 3px 0 #ff5e8f}
 #sysGate .stPick p{margin:0 0 6px}
 #sysGate .stPick label{display:inline-block;cursor:pointer;text-decoration:underline;font-weight:600}
 #sysGate .stPick small{display:block;margin-top:4px;color:#9a3412}
+
+/* One-time Claude sign-in screen, shown after Get started when no saved sign-in exists */
+#stSign{position:fixed;inset:0;z-index:9998;display:grid;place-items:center;background:radial-gradient(1200px 700px at 50% 0,#1d1d22,#0b0b0d 70%);color:#fff;padding:24px}
+#stSign .stSignIn{max-width:520px;text-align:center}
+#stSign .stSignTag{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#a1a1aa}
+#stSign h1{font-size:40px;line-height:1.1;margin:14px 0 12px;font-weight:650;letter-spacing:-.02em}
+#stSign p{font-size:15px;line-height:1.55;color:#c8c8cf;margin:0 0 26px}
+#stSign p b{color:#fff}
+#stSign .stSignWait{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:#e4e4e7;margin-bottom:26px}
+#stSign .stSignWait i{width:14px;height:14px;border-radius:50%;border:2px solid #52525b;border-top-color:#fff;animation:stSignSpin .9s linear infinite}
+@keyframes stSignSpin{to{transform:rotate(360deg)}}
+#stSign button{display:block;margin:0 auto 14px;height:46px;padding:0 22px;border-radius:12px;border:0;background:#fff;color:#111;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+#stSign a{font-size:13px;color:#a1a1aa}

@@ -1261,7 +1261,7 @@ class Handler(BaseHTTPRequestHandler):
             # Cheap check (no tokens used) the page polls while the person signs in to Claude Code.
             try:r=subprocess.run(['claude','auth','status'],capture_output=True,text=True,timeout=20);ok=bool(json.loads(r.stdout or '{}').get('loggedIn'))
             except Exception:ok=False
-            return self.send({'signedIn':ok})
+            return self.send({'signedIn':ok,'found':bool(shutil.which('claude'))})
         if self.path.startswith('/preflight'):
             import preflight;res=preflight.run(deep=True if 'deep=1' in self.path else 'claude' if 'deep=claude' in self.path else 'ads' if 'deep=ads' in self.path else False)
             for r in res['rows']:
