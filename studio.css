@@ -2291,3 +2291,103 @@ aside .histNav{padding:6px 12px}
 .kwHero.v-keywords .typeTile:not([class*="ty-"])::before{display:none!important}
 .kwHero.v-keywords .typeTile:hover{background:#eceae4!important}
 .kwHero.v-keywords .typeTile.on{background:#17181c!important}
+
+#results .kwIntent .ucTag.ads{background:#e8f1fe!important;color:#1a56b0!important;font-weight:560}
+
+#results .kwIntent .ucTag.cat{cursor:pointer}
+#results .kwIntent .ucTag.cat:hover{background:#17181c!important;color:#fff!important}
+.kwPanel #ucf{max-width:210px}
+/* Status tags: green when the page exists, red when it is a gap */
+#results .stChip.has,.tileSt i.has{background:#e7f6ee!important;color:#17753f!important;box-shadow:none!important}
+#results a.stChip.has:hover{background:#d3efe0!important}
+#results .stChip.gap,.tileSt i.gap{background:#fdebec!important;color:#b8202a!important;box-shadow:none!important}
+/* Row actions: Create (a new page for a gap) is the solid one; Update (a page that exists) stays quiet */
+#results.viewKw .krow .pageActions .primary.new{background:#17181c!important;color:#fff!important;border:1px solid #17181c!important}
+#results.viewKw .krow .pageActions .primary.new:hover:not(:disabled){background:#000!important}
+#results.viewKw .krow .pageActions .primary.upd{background:#fff!important;color:#55575d!important;border:1px solid #dcdad3!important;font-weight:540!important}
+#results.viewKw .krow .pageActions .primary.upd:hover:not(:disabled){color:#17181c!important;border-color:#17181c!important;background:#fff!important}
+
+/* Keyword table: page types fold like an accordion */
+#results .krow[hidden]{display:none!important}
+#results.viewKw .kgroup{display:flex!important;align-items:center;gap:10px;cursor:pointer;user-select:none;margin:8px 0 0!important;padding:10px 12px!important;border:1px solid #eceae4;background:#faf9f6!important;border-radius:10px!important}
+#results.viewKw .kgroup:hover{border-color:#cfcdc6}
+#results.viewKw .kgroup small{margin-left:auto;color:#74767c}
+#results.viewKw .kgroup .kgArrow{font-style:normal;font-size:17px;line-height:1;color:#74767c;transform:rotate(90deg);transition:transform .15s;width:12px;text-align:center}
+#results.viewKw .kgroup.shut .kgArrow{transform:none}
+#results.viewKw .kgroup.shut{background:#fff!important}
+
+/* Strategy & sources: readable points and sources grouped by site */
+.kwFoot details.tStrat[open]{min-width:0}
+.strat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px;min-width:0}
+.strat section{min-width:0;border:1px solid #eceae4;border-radius:14px;padding:16px 18px;background:#fff}
+.strat .stratSrc{grid-column:1/-1}
+.strat h4{margin:0 0 10px;font-size:11px;font-weight:650;letter-spacing:1px;text-transform:uppercase;color:#8b8d93;display:flex;align-items:center;gap:8px}
+.strat h4 small,.stratSites b small{font-size:10.5px;font-weight:600;letter-spacing:0;color:#55575d;background:#eceae4;border-radius:999px;padding:1px 7px}
+.strat ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.strat li{position:relative;padding-left:16px;font-size:13px;line-height:1.55;color:#2c2e33;overflow-wrap:anywhere}
+.strat li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:#17181c}
+.strat .stratOut li::before{background:#e8303a}
+.stratSites{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px 22px}
+.stratSites>div{min-width:0;display:grid;gap:2px;align-content:start}
+.stratSites b{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:620;color:#17181c;margin-bottom:3px}
+.stratSites a{display:block;font-size:12.5px!important;color:#55575d;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0}
+.stratSites a:hover{color:#17181c;text-decoration:underline}
+@media(max-width:1000px){.strat{grid-template-columns:1fr}}
+/* Keyword ideas: a compact header, a toolbar, and rows in the same style as the keyword table */
+.kwFoot #ideaBox[open]{padding:16px 18px 18px!important;border:1px solid #eceae4!important;border-radius:14px!important;background:#fff!important}
+#ideaBox .volPanel{gap:10px;padding-top:4px}
+#ideaBox .volRow{border:0!important;background:none!important;padding:0!important;gap:14px;align-items:center}
+#ideaBox .volRow b{font-size:13.5px}
+#ideaBox .volRow p{font-size:12.5px;max-width:640px;margin-top:2px}
+#ideaBox .volRow .primary{background:#fff!important;color:#17181c!important;border:1px solid #d9d7d0!important;padding:7px 12px!important;font-size:12.5px!important;border-radius:8px!important;box-shadow:none!important;min-height:0!important}
+#ideaBox .volRow .primary:hover{border-color:#17181c!important}
+#ideaBox .volStatus{margin:0;font-size:12px;color:#8b8d93}
+#ideaBox .ideaBar{position:sticky;top:0;z-index:2;background:#f6f5f1;border-radius:10px;padding:8px 8px 8px 14px;gap:12px}
+#ideaBox .ideaBar .primary{padding:7px 14px!important;border-radius:8px!important;min-height:0!important}
+#ideaBox .ideaBar .primary:disabled{background:#dcdad3!important;border-color:#dcdad3!important;color:#fff!important}
+#ideaBox .ideaList{max-height:520px;border:0!important;border-radius:0!important}
+#ideaBox .idea{padding:8px 14px;border-top:1px solid #f0efea;gap:12px}
+#ideaBox .idea:hover{background:#faf9f5}
+#ideaBox .idea:has(input:checked){background:#f4fbf7}
+#ideaBox .idea .ik{display:flex;align-items:baseline;gap:10px;min-width:0}
+#ideaBox .idea .ik b{font-size:13.5px;white-space:nowrap}
+#ideaBox .idea .ik small{flex:1;min-width:0;font-size:12px}
+#ideaBox .idea .typeChip{font-size:11.5px!important;font-weight:560!important;padding:2px 9px!important;border-radius:999px!important;background:#f1f0ec!important;color:#4c4c4f!important;border:0!important;box-shadow:none!important}
+#ideaBox .idea .typeChip.new{background:#fdebec!important;color:#b8202a!important}
+#ideaBox .idea .typeChip.opt{background:#e7f6ee!important;color:#17753f!important}
+#ideaBox .idea .iv{min-width:84px;font-size:13.5px}
+.stratSites>div{max-height:200px;overflow:auto}
+
+/* Foot of the keyword plan: two cards with a tile, a title, a line of help and an arrow, in place of two pills */
+.kwFoot{display:grid!important;grid-template-columns:1fr 1fr;gap:12px!important;align-items:start}
+.kwFoot details{min-width:0}
+.kwFoot details[open]{grid-column:1/-1;order:2}
+.kwFoot details>summary{display:grid!important;grid-template-columns:38px minmax(0,1fr) 16px;align-items:center;gap:12px!important;width:100%;box-sizing:border-box;padding:12px 16px 12px 12px!important;border:1px solid #eceae4!important;border-radius:14px!important;background:#fff!important;transition:border-color .15s,box-shadow .15s}
+.kwFoot details>summary:hover{border-color:#cfcdc6!important;box-shadow:0 2px 10px -6px #21212440}
+.kwFoot details>summary::before{content:"\2726"!important;width:38px!important;height:38px!important;border:0!important;border-radius:11px;transform:none!important;display:grid;place-items:center;font-size:16px;color:#fff;background:linear-gradient(135deg,#2f9bea,#8b5cf6)}
+.kwFoot details.tStrat>summary::before{content:"\2261"!important;font-size:20px;background:linear-gradient(135deg,#17181c,#55575d)}
+.kwFoot details>summary::after{content:"\203A";font-size:20px;line-height:1;color:#8b8d93;transition:transform .15s;justify-self:center}
+.kwFoot details[open]>summary::after{transform:rotate(90deg)}
+.kwFoot .ftText{display:grid;gap:1px;min-width:0}
+.kwFoot .ftText b{font-size:14px;font-weight:620;color:#17181c;display:flex;align-items:center;gap:8px}
+.kwFoot .ftText b i{font-style:normal;font-size:11px;font-weight:600;color:#55575d;background:#eceae4;border-radius:999px;padding:1px 8px}
+.kwFoot .ftText small{font-size:12px;font-weight:400;color:#7b7d84;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kwFoot details[open]>summary{border-color:#17181c!important}
+.kwFoot #ideaBox[open]{padding:0!important;border:0!important}
+.kwFoot #ideaBox[open]>.volPanel{margin-top:10px;padding:16px 18px 18px;border:1px solid #eceae4;border-radius:14px;background:#fff}
+@media(max-width:900px){.kwFoot{grid-template-columns:1fr}}
+
+/* Keyword ideas sits above the table; Strategy & sources stays at the foot */
+.kwFoot:has(>details:only-child){grid-template-columns:1fr!important}
+.kwFoot.kwTop{margin:0 0 14px!important;padding-top:0!important;border-top:0!important}
+
+/* In-app "are you sure" pop-up */
+dialog.sureBox{border:0;border-radius:18px;padding:24px 24px 20px;width:min(440px,calc(100vw - 40px));background:#fff;color:#17181c;box-shadow:0 24px 70px -20px #17181c80}
+dialog.sureBox::backdrop{background:#17181c73;backdrop-filter:blur(2px)}
+dialog.sureBox h3{margin:0 0 8px;font-size:18px;font-weight:650;letter-spacing:-.2px}
+dialog.sureBox p{margin:0 0 20px;font-size:13.5px;line-height:1.6;color:#55575d}
+dialog.sureBox .sureActs{display:flex;justify-content:flex-end;gap:10px}
+dialog.sureBox button{font:600 13.5px Inter,system-ui,sans-serif;padding:9px 16px;border-radius:10px;cursor:pointer}
+dialog.sureBox .sureNo{background:#fff;color:#17181c;border:1px solid #dcdad3}
+dialog.sureBox .sureNo:hover{border-color:#17181c}
+dialog.sureBox .sureYes{background:#17181c!important;color:#fff!important;border:1px solid #17181c!important}

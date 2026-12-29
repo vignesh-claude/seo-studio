@@ -129,6 +129,24 @@ def read_shots(i,shots):
     return '\n\n'.join(t for _,_,t in done),list(dict.fromkeys(n for n,ok,_ in done if ok))
 # Chrome capture: before a listicle outline, three short runs read the Google AI Overview, ChatGPT and Perplexity answers
 # in the user's Chrome. They get Chrome tools only (no web search, no files) and the main research run never gets Chrome.
+def add_ideas(c,wanted):
+    """Move the chosen Google Ads keyword ideas into the plan: onto the page they belong to, or as a new page. Returns how many."""
+    pages=c['plan']['pages'];metrics=c.setdefault('metrics',{});left=[];added=0
+    for idea in c['ideas']['items']:
+        if norm(idea['keyword']) not in wanted:left.append(idea);continue
+        forms=[idea['keyword']]+[v['keyword'] for v in idea['variants']]
+        metrics[norm(idea['keyword'])]=idea['volume']
+        for v in idea['variants']:metrics[norm(v['keyword'])]=v['volume']
+        target=idea.get('page')
+        if target is not None and target<len(pages):
+            have={norm(q) for q in [pages[target]['keyword'],*pages[target]['variants']]}
+            pages[target]['variants']+=[f for f in forms if norm(f) not in have]
+        else:
+            pages.append(dict(keyword=forms[0],variants=forms[1:],type={'Pricing':'Pricing and reviews','Reviews':'Pricing and reviews','Category':'Listicle'}.get(idea['type'],idea['type']),priority='P2',intent='Searched in '+c['market'],reason='Added from Google Ads keyword ideas: '+format(idea['volume'],',')+' searches a month in '+c['market']+'.',action='New page',evidence='Google Ads Keyword Planner',source='google_ads'))
+        added+=1
+    c['ideas']['items']=left
+    return added
+
 LIVE=False  # set only when the studio itself is running; tests import this module and must never open Chrome
 GL={'india':'in','united states':'us','usa':'us','us':'us','united kingdom':'gb','uk':'gb','united arab emirates':'ae','uae':'ae','saudi arabia':'sa','singapore':'sg','australia':'au','canada':'ca','germany':'de','france':'fr','philippines':'ph','malaysia':'my','indonesia':'id','south africa':'za','nigeria':'ng','qatar':'qa','kuwait':'kw','oman':'om','bahrain':'bh'}
 # Canonical place names Google accepts for a pinned search location (the same 'uule' setting location-preview tools such as valentin.app build).
@@ -462,6 +480,8 @@ def add_competitor_keywords(c,m,cap=30):
             reason='Found on competitor sites: '+', '.join(names[:4])+('.' if len(names)<=4 else ' and others.'),action='New page',evidence='',secondary=[],source='competitors',competitors=names))
         if vol is not None:c.setdefault('metrics',{})[norm(r['keyword'])]=vol
     return len(keep)
+prompts['plan']=("Start by analysing the business, before choosing any keyword. From the verified profile and the client's own site work out: what is sold (software, a service, physical goods, a local or consumer offering), who buys it (businesses or consumers, which roles, which company sizes), how they buy (a demo or sales call, an online checkout, a booking or a visit), and the words buyers themselves use for the offering. Open the summary with one sentence that states this, starting 'Business: '. Let that analysis decide the whole plan: take the category words, the listicle nouns (software, tools, agency, services, clinic, store, brand and so on) and the comparison targets from it, never from a software default; and use only the page types that buyers of this business really search, leaving the others out and saying so in the exclusions (Company type and Migration suit a business buyer choosing a vendor; they rarely suit a consumer brand). "+prompts['plan'])
+prompts['plan']+=" Also check Reddit: run two to four searches that include the word reddit (for example 'best <category> reddit', '<competitor> alternatives reddit', '<category> pricing reddit') to see how buyers in this category word their questions when they ask for recommendations, comparisons, alternatives and pricing. Use what you find only as wording evidence: add a phrase as a keyword or variant when it is a search a buyer would type into Google, never copy thread titles, usernames or complaints, and never add a keyword that names Reddit."
 prompts['plan']+=" competitor_pages (when present) lists buyer pages that the selected competitors publish, read from their sitemaps, one per line as 'Competitor | page type | topic'. Treat it as evidence of demand: where a topic fits one of the client's own products, industries or company types and is not already in your list, add it as a keyword in the matching page type, and prefer topics that more than one competitor covers. Never add a keyword only because a competitor has it; it must fit the client's scope and the page-type rules above. Do not copy a competitor's brand term into a keyword except in the vs, alternatives, pricing and reviews, and migration types."
 prompts.update(vendors=comparison.VENDOR,synthesis=comparison.SYNTH,verify=comparison.VERIFY)
 comparison_specs=comparison.schemas(schema,claim)
@@ -918,12 +938,25 @@ def worker(i,stage,context,checkpoint=None):
             try:
                 import plan_volume;plan_volume.measure(tmp)
             except Exception as e:extra['metrics_error']=str(e)[:300]
+            # Real searches from Google Ads Keyword Planner join the plan: every idea that fits a planned page, and the
+            # most-searched new ones as pages of their own. The rest stay under "Keyword ideas" to add by hand.
+            if LIVE and subprocess.run is _run:
+                jobs[i]['detail']='Asking Google Ads which keywords people search'
+                try:
+                    import ads_volume,keyword_ideas
+                    found=ads_volume.ideas(keyword_ideas.seeds(tmp['brand'],tmp.get('scope'),tmp['plan']['pages'],tmp.get('metrics') or {}),tmp['market'],tmp['language'])
+                    items=keyword_ideas.suggest(found,tmp['brand'],tmp.get('scope'),tmp['plan']['pages'],tmp['domain'])
+                    tmp['ideas']=dict(fetched=time.time(),seen=len(found),items=items)
+                    fresh=sorted([v for v in items if v.get('page') is None],key=lambda v:-(v.get('volume') or 0))[:40]
+                    wanted={norm(v['keyword']) for v in items if v.get('page') is not None}|{norm(v['keyword']) for v in fresh}
+                    tmp['ideas']['added']=add_ideas(tmp,wanted)
+                except Exception as e:extra['ideas_error']=str(e)[:200]
             jobs[i]['detail']='Checking the site for existing pages'
             try:
                 import existing_pages;existing_pages.verify(tmp);existing_pages.recheck(tmp)
                 merge_same(tmp)
             except Exception as e:extra['existing_error']=str(e)[:300]
-            extra.update({k:tmp[k] for k in ('metrics','metrics_meta','existing_check','existing_verify') if k in tmp})
+            extra.update({k:tmp[k] for k in ('metrics','metrics_meta','existing_check','existing_verify','ideas') if k in tmp})
             if CMAP.get(i):extra['competitor_map']=dict(CMAP.pop(i),at=time.time())
         with lock:
             c=read(i)
@@ -1059,21 +1092,7 @@ def action(x):
         return i
     if op=='addideas':
         if not c.get('plan') or not c.get('ideas'):raise ValueError('Find keyword ideas first.')
-        wanted={norm(k) for k in x['keywords']}
-        pages=c['plan']['pages'];metrics=c.setdefault('metrics',{});left=[];added=0
-        for idea in c['ideas']['items']:
-            if norm(idea['keyword']) not in wanted:left.append(idea);continue
-            forms=[idea['keyword']]+[v['keyword'] for v in idea['variants']]
-            metrics[norm(idea['keyword'])]=idea['volume']
-            for v in idea['variants']:metrics[norm(v['keyword'])]=v['volume']
-            target=idea.get('page')
-            if target is not None and target<len(pages):
-                have={norm(q) for q in [pages[target]['keyword'],*pages[target]['variants']]}
-                pages[target]['variants']+=[f for f in forms if norm(f) not in have]
-            else:
-                pages.append(dict(keyword=forms[0],variants=forms[1:],type={'Pricing':'Pricing and reviews','Reviews':'Pricing and reviews','Category':'Listicle'}.get(idea['type'],idea['type']),priority='P2',intent='Searched in '+c['market'],reason='Added from Google Ads keyword ideas: '+format(idea['volume'],',')+' searches a month in '+c['market']+'.',action='New page',evidence='Google Ads Keyword Planner'))
-            added+=1
-        c['ideas']['items']=left;save(c)
+        add_ideas(c,{norm(k) for k in x['keywords']});save(c)
         return i
     if op=='additem':
         key=x['key']

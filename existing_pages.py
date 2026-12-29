@@ -49,7 +49,7 @@ def match(page,urls,brand):
         if w==h or (len(w)>=3 and w<=h and len(h)-len(w)<=1):
             if best is None or len(u)<len(best):best=u
         elif loose is None or len(u)<len(loose):
-            # Same subject in other words (HRMS and HR software, top and best): still the same page.
+            # Same subject in other words (top and best, a short and a long form of the category): still the same page.
             cw=canon(page['keyword']);ch=canon(seg[-1].replace('-',' '))
             if folder&{'alternatives','alternative'}:ch|={'alternatives'}
             if folder&{'compare','comparison','vs'}:ch|={'vs'}|canon(brand)
@@ -94,7 +94,7 @@ def recheck(c):
     return out
 
 GENERIC={'company','from','firm','size','sized','team','organisation','organization','provider','vendor','service'}
-SAME={'hrms':'hr','hris':'hr','mid':'medium','midsize':'medium','smb':'small','sme':'small','agencies':'agency','price':'pricing','prices':'pricing','cost':'pricing','costs':'pricing','plans':'pricing','review':'reviews','alternative':'alternatives','competitors':'alternatives','competitor':'alternatives','versus':'vs','compare':'vs','comparison':'vs','compared':'vs','top':'best','companies':'company','businesses':'business','enterprises':'enterprise','startups':'startup','migrate':'migration','migrating':'migration','switch':'migration','switching':'migration'}
+SAME={'mid':'medium','midsize':'medium','smb':'small','sme':'small','agencies':'agency','price':'pricing','prices':'pricing','cost':'pricing','costs':'pricing','plans':'pricing','review':'reviews','alternative':'alternatives','competitors':'alternatives','competitor':'alternatives','versus':'vs','compare':'vs','comparison':'vs','compared':'vs','top':'best','companies':'company','businesses':'business','enterprises':'enterprise','startups':'startup','migrate':'migration','migrating':'migration','switch':'migration','switching':'migration'}
 def canon(text):
     out=set()
     for w in re.findall(r'[a-z0-9]+',text.lower()):

@@ -188,6 +188,21 @@ function outlineChecks(j,step){
  row(end?'run':'wait','Brands picked and outline built','Recommended outline',end?'Saving':'Waiting')+'</ol></div>'
 }
 // What the research is doing right now, in plain words, with the last few steps under it: the same idea as a status
+// "Strategy & sources" under the keyword plan: the summary as short points, what was left out as its own list, and the
+// sources grouped by site, instead of one long paragraph and a column of raw addresses.
+function stratView(plan){
+ const parts=String(plan.summary||'').split(/(?<=[.!?])\s+(?=[A-Z0-9])/).map(x=>x.trim()).filter(Boolean)
+ const out=[],made=[]
+ for(const x of parts){const m=x.match(/^(?:Exclusions?|Excluded|Left out)\s*:\s*(.+)$/i);if(m)out.push(...m[1].replace(/\.$/,'').split(/;\s*/).map(v=>v.replace(/^and\s+/i,'').trim()).filter(Boolean));else made.push(x)}
+ const sites=new Map()
+ for(const u of plan.sources||[]){let h='',path=String(u);try{const x=new URL(/^https?:/i.test(u)?u:'https://'+u);h=x.hostname.replace(/^www\./,'');path=(x.pathname.replace(/\/$/,'')||'/')+x.search}catch(e){}
+  if(!sites.has(h))sites.set(h,[]);sites.get(h).push([path,/^https?:/i.test(u)?u:'https://'+u])}
+ const cap=v=>v.charAt(0).toUpperCase()+v.slice(1)
+ return '<div class="strat">'+
+  (made.length?'<section><h4>How this plan was built</h4><ul>'+made.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>':'')+
+  (out.length?'<section><h4>Left out on purpose <small>'+out.length+'</small></h4><ul class="stratOut">'+out.map(x=>'<li>'+esc(cap(x))+'</li>').join('')+'</ul></section>':'')+
+  (sites.size?'<section class="stratSrc"><h4>Sources <small>'+(plan.sources||[]).length+'</small></h4><div class="stratSites">'+[...sites].map(([h,l])=>'<div><b>'+esc(h||'Other')+'<small>'+l.length+'</small></b>'+l.map(([t,u])=>'<a href="'+esc(u)+'" target="_blank" rel="noreferrer" title="'+esc(u)+'">'+esc(t==='/'?'Home page':t)+'</a>').join('')+'</div>').join('')+'</div></section>':'')+'</div>'
+}
 // The search a competitor page is aiming at, worked out from its address text: "25 best b2b paid search agencies that…"
 // reads as "best b2b paid search agencies", "… compared 6sense vs demandbase and when to use each" as "6sense vs demandbase".
 // Display only; the full address text stays in the link's tooltip. Falls back to the text itself when too little is left.
@@ -1023,7 +1038,25 @@ function adsSetup(){let m=document.getElementById('adsSetup');if(!m){m=document.
   const use=m.querySelector('#adsUse');if(use)use.onclick=async()=>{sessionStorage.removeItem('sysSim');await post({op:'adsUse'});test(msg)}}
  const load=()=>fetch('/ads/find').then(r=>r.json()).then(draw);load()}
 document.addEventListener('DOMContentLoaded',()=>new MutationObserver(()=>{document.querySelectorAll('.brandRoom .sumCard>p:not([data-c])').forEach(p=>{p.dataset.c=1;if(p.id==='companyBody')return;requestAnimationFrame(()=>{if(p.scrollHeight>p.clientHeight+2){const b=document.createElement('button');b.type='button';b.className='sumMore';b.textContent='Read more';b.onclick=()=>{const o=p.parentElement.classList.toggle('open');b.textContent=o?'Show less':'Read more'};p.after(b)}})});const x=document.getElementById('launchDir');if(x&&!x.dataset.done){x.dataset.done=1;fetch('/preflight').then(r=>r.json()).then(v=>{const f=(v.rows.find(r=>r.key==='folder')||{}).detail;if(f&&f[0]==='/')x.textContent=' · Saved in '+f.replace(/^\/Users\/[^/]+/,'~')})}}).observe(document.body,{childList:true,subtree:true}))
-function redoPlan(){if(c.job.stage)return;if(!confirm('Re-run keyword research for '+(c.brand?.company||c.domain)+'? The current plan is kept as the previous plan, and briefs and drafts stay.'))return;run('plan',{guidance:c.guidance||'',redo:true})}
+// An in-app "are you sure" pop-up. Resolves true only when the person presses the confirm button; Esc, Cancel or a
+// click outside all mean no.
+function sure(title,text,yes){
+ return new Promise(done=>{
+  const d=document.createElement('dialog');d.className='sureBox'
+  d.innerHTML='<h3>'+esc(title)+'</h3><p>'+esc(text)+'</p><div class="sureActs"><button type="button" class="sureNo">Cancel</button><button type="button" class="primary sureYes">'+esc(yes)+'</button></div>'
+  document.body.append(d)
+  const end=v=>{d.close();d.remove();done(v)}
+  d.querySelector('.sureNo').onclick=()=>end(false);d.querySelector('.sureYes').onclick=()=>end(true)
+  d.addEventListener('cancel',e=>{e.preventDefault();end(false)});d.onclick=e=>{if(e.target===d)end(false)}
+  d.showModal();d.querySelector('.sureNo').focus()
+ })
+}
+async function redoPlan(){
+ if(c.job.stage)return
+ const n=c.plan?.pages?.length||0
+ if(!await sure('Re-run keyword research?','This researches '+(c.brand?.company||c.domain)+' again and replaces the current plan'+(n?' of '+n+' pages':'')+'. It takes several minutes. The current plan is kept as the previous plan, and briefs and drafts stay.','Yes, re-run'))return
+ run('plan',{guidance:c.guidance||'',redo:true})
+}
 // Competitor coverage: what the selected competitors publish, read from their sitemaps during keyword research.
 function competitorView(){
  const m=c.competitor_map,pages=c.plan?.pages||[]
