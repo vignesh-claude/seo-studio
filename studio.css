@@ -2150,3 +2150,27 @@ html.stLock body>*:not(#stHero):not(#stSign):not(#sysGate):not(#stLaunch){visibi
 #setup .onboard .launchInput{margin-bottom:0}
 #setup #sheetStatus{display:block;min-height:16px;margin-top:5px;font-size:12px;color:#5f6368}
 #setup #sheetStatus.bad{color:#b42318}
+
+/* Pick cards (services, products, audiences…): compact, even, with the address on one line */
+.brandList.cards:not(:has(.roCard)){grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;align-items:stretch}
+.brandList .pick.card{min-height:0;height:100%;padding:11px 40px 11px 14px;gap:2px}
+.brandList .pick.card:hover{transform:none}
+.brandList .pick.card small.addr{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+.brandList .pick.card .rowActs{right:8px;bottom:6px;gap:3px}
+.brandList .pick.card .rowActs i{width:22px;height:22px;border-radius:7px;font-size:11px;line-height:1}
+.brandList .pick.card:hover small.addr,.brandList .pick.card:focus-within small.addr{padding-right:44px}
+.pickBar button[hidden]{display:none}
+
+/* Research history: a quiet link at the foot of the sidebar, above Connections */
+aside .histNav{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border:0;border-radius:9px;background:none;color:#a9abb3;font:500 13px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+aside .histNav[hidden]{display:none}
+aside .histNav:hover,aside .histNav.active{background:#ffffff12;color:#fff}
+aside .histNav svg{width:16px;height:16px;flex:none}
+@media(min-width:811px){aside .histNav:not([hidden]){margin-top:auto}aside .histNav:not([hidden])+.sysNav{margin-top:6px;margin-block-start:6px}}
+@media(max-width:810px){aside .histNav{display:none}}
+/* The three-step strip shows only while a run is going */
+.tracker.quiet>.k,.tracker.quiet>.track{display:none}
+aside .histNav{padding:6px 12px}
+@media(min-width:811px){aside .new{margin-bottom:6px}aside .histNav:not([hidden])+.sysNav{margin-top:2px;margin-block-start:2px}}
+/* Short windows: tighten the menu so Connections stays on screen */
+@media(min-width:971px) and (max-height:820px){#steps label{margin-top:8px!important;padding-top:6px!important}#steps button{min-height:34px!important;padding-block:6px!important;margin-block:1px!important}aside .prLogo{margin-bottom:10px!important}}

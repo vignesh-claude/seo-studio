@@ -613,9 +613,9 @@ function brandWorkspace(b,editable,groups,labels,selected){
  const m=line.match(/^(.{2,60}?)\s+[–—-]\s+(.+)$/)||line.match(/^(.{2,40}?):\s+(.+)$/)
  const purl=k==='products'?((b.product_urls||[]).map(v=>{const i=String(v).indexOf('|');return [String(v).slice(0,i).trim(),String(v).slice(i+1).trim()]}).find(([n])=>n.toLowerCase()===line.toLowerCase())||[])[1]||'':''
  const alias0=k==='products'?((b.product_names||[]).map(v=>String(v).split('|').map(x=>x.trim())).find(([n])=>n.toLowerCase()===line.toLowerCase())||[])[1]||'':''
- const alias=[alias0?'Sold as '+alias0:'',purl?purl.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,''):''].filter(Boolean).join(' · ')
+ const alias=[alias0?'Sold as '+alias0:'',purl?(u=>{try{const x=new URL(u),h=x.hostname.replace(/^www\./,''),own=String(c.domain||'').replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,'');return (h===own?'':h)+(x.pathname.replace(/\/$/,'')||'/')}catch(e){return u.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'')}})(purl):''].filter(Boolean).join(' · ')
  if(!canPick)return '<div data-index="'+i+'" class="brandItem roCard hue'+(i%5)+(lg?' withLogo':'')+(chosen?'':' off')+'">'+(lg||'<span class="av">'+esc((m?m[1]:line).replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(v=>v[0]).join('').toUpperCase()||'•')+'</span>')+(chosen?'<i class="tick">'+icon('Check',13)+'</i>':'<em>Excluded</em>')+'<b>'+esc(m?m[1]:line)+'</b>'+(m?'<small>'+esc(m[2])+'</small>':alias?'<small>'+esc(alias)+'</small>':'')+'</div>'
- return '<button class="pick card'+(lg?' withLogo':'')+'" data-index="'+i+'" aria-pressed="'+chosen+'">'+lg+'<i class="tick">'+icon('Check',13)+'</i><b>'+esc(m?m[1]:line)+'</b>'+(m?'<small>'+esc(m[2])+'</small>':alias?'<small>'+esc(alias)+'</small>':'')+'</button>'}
+ return '<button class="pick card'+(lg?' withLogo':'')+'" data-index="'+i+'" aria-pressed="'+chosen+'">'+lg+'<i class="tick">'+icon('Check',13)+'</i><b>'+esc(m?m[1]:line)+'</b>'+(m?'<small>'+esc(m[2])+'</small>':alias?'<small class="addr" title="'+esc(alias)+'">'+esc(alias)+'</small>':'')+'</button>'}
  if(k==='pricing')return pricingView(line)
   return '<div class="brandItem">'+(inScope?(chosen?icon('Check',15):'<small>Excluded</small>'):icon('FileText',15))+'<div>'+briefText(line)+'</div></div>'
  }
@@ -632,7 +632,7 @@ function brandWorkspace(b,editable,groups,labels,selected){
  if(inScope&&!demo){
  document.querySelectorAll('#brandDetail .brandList [data-index]').forEach(el=>{
  const acts=document.createElement('span');acts.className='rowActs'
- acts.innerHTML='<span role="button" tabindex="0" data-act="edit" title="Edit">Edit</span><span role="button" tabindex="0" data-act="del" title="Remove">Remove</span>'
+ acts.innerHTML='<i role="button" tabindex="0" data-act="edit" title="Edit this item" aria-label="Edit">'+icon('PenLine',13)+'</i><i role="button" tabindex="0" data-act="del" title="Remove from the brand profile" aria-label="Remove">✕</i>'
  el.append(acts)
  acts.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();e.target.click()}}
  acts.onclick=async e=>{
@@ -673,7 +673,7 @@ function brandWorkspace(b,editable,groups,labels,selected){
  }catch{err.textContent='Could not save. Check the server is running.'}
  }
  }
- const count=()=>{if($('pickCount'))$('pickCount').textContent=selected[k].size+' of '+values.length+' selected'}
+ const count=()=>{if($('pickCount'))$('pickCount').textContent=selected[k].size+' of '+values.length+' selected';if($('pickAll')){$('pickAll').hidden=selected[k].size>=values.length;$('pickNone').hidden=!selected[k].size}}
  const sync=()=>{document.querySelectorAll('.brandList .pick').forEach(b=>b.setAttribute('aria-pressed',selected[k].has(values[b.dataset.index])));count();update();if(!demo)localStorage.setItem('scope-'+c.id,JSON.stringify(scope()))}
  if($('pickAll')){$('pickAll').onclick=()=>{values.forEach(v=>selected[k].add(v));sync()};$('pickNone').onclick=()=>{selected[k].clear();sync()};count()}
  for(const btn of document.querySelectorAll('.brandList .pick'))btn.onclick=()=>{
