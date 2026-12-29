@@ -30,6 +30,11 @@ def sources():
     # The agency's shared values, handed out privately with the team zip (never in the public repo).
     t=A.CONF.parent/'team-ads.json'
     if t.exists():add('the team file that came with the tool',lambda:json.loads(t.read_text()))
+    # The same file, downloaded with the "Use team connection" button (browsers may name it "team-ads (1).json").
+    for folder,name in ((Path.home()/'Downloads','Downloads'),(Path.home()/'Desktop','Desktop'),(Path.home()/'Documents','Documents')):
+        try:files=sorted(folder.glob('team-ads*.json'),key=lambda f:f.stat().st_mtime,reverse=True)
+        except Exception:files=[]
+        for f in files[:3]:add('the team connection file in '+name,lambda f=f:json.loads(f.read_text()))
     y=Path.home()/'google-ads.yaml'
     if y.exists():add('google-ads.yaml in your home folder',lambda:_yaml(y))
     # The file Google Cloud gives for an OAuth client, wherever people usually leave it (one folder deep at most).
@@ -81,3 +86,20 @@ def finish(host,code,state):
             if ids:save(dict(customer_id=ids[0]));note='' if len(ids)==1 else f' This Gmail can see {len(ids)} Google Ads accounts; the first one was chosen. Change customer_id in ads-config.json to use another.'
         except Exception as e:note=' Signed in, but the Google Ads account could not be read: '+str(e)[:140]
     return 'Google Ads is connected.'+note
+
+def team():
+    """Where the team's shared Google Ads connection file can be downloaded, if the team set one."""
+    try:
+        d=json.loads((A.CONF.parent/'team.json').read_text());u=str(d.get('ads_file_url') or '')
+        return {'url':u,'name':str(d.get('name') or 'team')} if u.startswith('https://') else None
+    except Exception:return None
+
+def tidy():
+    """After the connection is saved in the studio folder, move the downloaded team file out of Downloads to the Trash,
+    so a copy of the connection is not left lying around."""
+    import shutil,time
+    try:
+        for f in (Path.home()/'Downloads').glob('team-ads*.json'):
+            try:shutil.move(str(f),str(Path.home()/'.Trash'/(f.stem+'-'+time.strftime('%H%M%S')+f.suffix)))
+            except Exception:pass
+    except Exception:pass

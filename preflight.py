@@ -64,12 +64,17 @@ def run(deep=False):
                 import ads_connect
                 vals,_=ads_connect.found();st=ads_connect.status();need=st['missing']
                 if not need:
-                    ads_connect.save(vals);ads_volume.config();src='keys found on this Mac';have=True;miss=''
+                    ads_connect.save(vals);ads_volume.config();src='keys found on this Mac';have=True;miss='';ads_connect.tidy()
                 elif st['can_signin'] and 'developer_token' in need:miss='Your Google sign-in file was found on this Mac. Still needed: the agency Google Ads developer token. Press Connect to add it and sign in with Google.'
                 elif st['can_signin']:miss='One step left: sign in with Google, using the Gmail that can open the Google Ads account.';signin=True
                 else:miss='No Google sign-in file was found on this Mac. Put the client_secret file from Google Cloud in Downloads or the tool folder, then press Check again, or press Connect.'
             except Exception:pass
         if not have:out.append(row('ads','Google Ads API keys (search volumes)','fail',miss,'Copy ads-config.example.json to ads-config.json in this folder and fill the five values. Each person needs their own; keys are never shipped in the zip.','needed for volumes'));out[-1]['signin']=bool(locals().get('signin'))
+        if not have:
+            try:
+                import ads_connect as _ac;_t=_ac.team()
+                if _t:out[-1]['team_url']=_t['url'];out[-1]['team_name']=_t['name'];out[-1]['detail']='Not connected yet. One click connects it with the '+_t['name']+' team connection.'
+            except Exception:pass
         elif deep in (True,'ads'):
             try:
                 found,_=ads_volume.volumes(['crm software'],'United States','English');n=next(iter(found.values()),None) if found else None

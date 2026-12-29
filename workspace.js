@@ -966,7 +966,7 @@ function sysGate(deep){let g=document.getElementById('sysGate');if(!g){g=documen
  const draw=(v,busy)=>{const by={};(v?v.rows:[]).forEach(r=>by[r.key]=r);const done=k=>localStorage.getItem('sysHand_'+k)==='1'
   const ord=['mac','claude','chrome','ads'];let hand='';const tiles=groups.map(([k,name,why,keys])=>{const rows=keys.map(x=>by[x]).filter(Boolean);let st=busy===k?'wait':'idle',note=''
    if(v){const bad=rows.find(r=>r.state==='fail'),unk=rows.find(r=>r.state==='unknown'),man=rows.filter(r=>r.state==='manual')
-    if(bad&&bad.need!=='required'){st='opt';note='<p class="stFix"><b>'+e(bad.detail)+'</b>'+(k==='ads'?'':e(bad.fix))+'</p><p class="stLose">Without it: '+(k==='ads'?'no search volumes or traffic projection. ':'briefs cannot read AI answers or reviews. ')+(k==='ads'?'Everything else works.':'Brand onboarding and keyword research still work.')+'</p>'+(k==='ads'?(bad.signin?'<button type="button" class="stFixBtn" onclick="adsSignIn(this)">Sign in with Google ↗</button><button type="button" class="stFixAlt" onclick="adsSetup()">Other ways to connect</button>':'<button type="button" class="stFixBtn" onclick="adsSetup()">Connect Google Ads →</button>'):'')}
+    if(bad&&bad.need!=='required'){st='opt';note='<p class="stFix"><b>'+e(bad.detail)+'</b>'+(k==='ads'?'':e(bad.fix))+'</p><p class="stLose">Without it: '+(k==='ads'?'no search volumes or traffic projection. ':'briefs cannot read AI answers or reviews. ')+(k==='ads'?'Everything else works.':'Brand onboarding and keyword research still work.')+'</p>'+(k==='ads'?(bad.team_url?'<button type="button" class="stFixBtn" data-u="'+e(bad.team_url)+'" onclick="adsTeam(this)">Use '+e(bad.team_name)+' team connection ↗</button><button type="button" class="stFixAlt" onclick="adsSetup()">Other ways to connect</button>':bad.signin?'<button type="button" class="stFixBtn" onclick="adsSignIn(this)">Sign in with Google ↗</button><button type="button" class="stFixAlt" onclick="adsSetup()">Other ways to connect</button>':'<button type="button" class="stFixBtn" onclick="adsSetup()">Connect Google Ads →</button>'):'')}
     else if(bad){st='fix';note='<p class="stFix"><b>'+e(bad.detail)+'</b>'+e(bad.fix)+'</p>'+(bad.login?'<button type="button" class="stFixBtn" onclick="claudeSignIn(this)">Sign in to Claude Code ↗</button>':'')}
     else if(unk){st=busy===k?'wait':'idle'}
     else if(man.length){st=man.every(r=>done(r.key))?'ok':'hand';note='<div class="stHand">'+man.map(r=>'<label><input type="checkbox" data-hand="'+r.key+'" '+(done(r.key)?'checked':'')+'><span title="'+e(r.fix)+'"><b>'+e(r.name)+'</b></span></label>').join('')+'</div>'}
@@ -1071,3 +1071,9 @@ function needBanner(rows){
   el.querySelector('.nbSkip').onclick=e=>{e.target.disabled=true;fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'evidence',id:p.id,kind:n.kind,skip:true})})}}
  el.querySelector('small').textContent='If nothing is handed back, the studio carries on without it in '+Math.floor(left/60)+' min '+(left%60)+' s.'
 }
+
+// One click on the yellow card: downloads the team's connection file with the person's own Google account, then re-runs the checks once the tool sees it.
+function adsTeam(b){window.open(b.dataset.u,'_blank');b.disabled=true;b.textContent='Waiting for the download…';const g=document.getElementById('sysGate');clearInterval(window._adsT);let n=0
+ window._adsT=setInterval(async()=>{n++;const s=await fetch('/ads/find').then(r=>r.json()).catch(()=>null)
+  if(s&&!s.missing.length){clearInterval(window._adsT);if(document.getElementById('sysGate')){g._st={};sysGate(1)}}
+  else if(n>90){clearInterval(window._adsT);b.disabled=false;b.textContent='Try again ↗'}},2000)}
