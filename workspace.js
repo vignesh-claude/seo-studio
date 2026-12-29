@@ -1097,7 +1097,7 @@ function needBanner(rows){
 function adsTeam(b){window.open(b.dataset.u,'_blank');b.disabled=true;b.textContent='Waiting for the download…';const g=document.getElementById('sysGate');clearInterval(window._adsT);let n=0
  window._adsT=setInterval(async()=>{n++;const s=await fetch('/ads/find').then(r=>r.json()).catch(()=>null)
   if(s&&!s.missing.length){clearInterval(window._adsT);if(document.getElementById('sysGate')){g._st={};sysGate(1)}}
-  else if(n>90){clearInterval(window._adsT);b.disabled=false;b.textContent='Try again ↗'}},2000)}
+  else{if(n===6||(n===1&&s&&s.blocked))adsPickUI(b,s&&s.blocked);if(n>90){clearInterval(window._adsT);b.disabled=false;b.textContent='Try again ↗'}}},2000)}
 
 // No click needed: when Google Ads is not connected and the team has a shared connection, fetch it straight away.
 // The button stays on the card as the fallback (for example when the browser is signed in with a personal Google account).
@@ -1106,4 +1106,15 @@ async function adsAuto(){const b=document.querySelector('#sysGate .stFixBtn[data
  const label=b.textContent;b.disabled=true;b.textContent='Connecting with the team connection…';const g=document.getElementById('sysGate');clearInterval(window._adsT);let n=0
  window._adsT=setInterval(async()=>{n++;const s=await fetch('/ads/find').then(r=>r.json()).catch(()=>null)
   if(s&&!s.missing.length){clearInterval(window._adsT);if(document.getElementById('sysGate')){g._st={};sysGate(1)}}
-  else if(n>20){clearInterval(window._adsT);b.disabled=false;b.textContent=label}},2000)}
+  else{if(n===6||(n===1&&s&&s.blocked))adsPickUI(b,s&&s.blocked);if(n>20){clearInterval(window._adsT);b.disabled=false;b.textContent=label}}},2000)}
+
+// The file was downloaded but the studio cannot see it (a different download folder, or macOS is not letting it look in Downloads):
+// let the person hand it over themselves so the card never hangs.
+function adsPickUI(b,blocked){if(document.getElementById('adsPick'))return
+ const w=document.createElement('div');w.id='adsPick';w.className='stPick'
+ w.innerHTML='<p>'+(blocked?'This Mac is not letting the studio look in Downloads.':'Downloaded but still waiting?')+' Choose the downloaded file <b>team-ads.json</b> here:</p><label class="stFixAlt">Choose the file<input type="file" accept=".json,application/json" hidden></label><small></small>'
+ b.insertAdjacentElement('afterend',w);const inp=w.querySelector('input'),msg=w.querySelector('small')
+ inp.onchange=async()=>{const f=inp.files[0];if(!f)return;msg.textContent='Reading…'
+  const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'adsTeamFile',content:await f.text()})}).then(r=>r.json()).catch(()=>({error:'Could not read the file.'}))
+  if(r.error){msg.textContent=r.error;inp.value='';return}
+  clearInterval(window._adsT);const g=document.getElementById('sysGate');if(g){g._st={};sysGate(1)}}}

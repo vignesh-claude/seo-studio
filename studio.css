@@ -2094,3 +2094,9 @@ aside button.active{box-shadow:inset 3px 0 #ff5e8f}
 .sheetLink button{flex:none;height:40px;padding:0 16px;border:1px solid #1b1b1f;border-radius:10px;background:#fff;color:#1b1b1f;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .sheetLink button:hover{background:#1b1b1f;color:#fff}
 .sheetLink button:disabled,.sheetLink input:disabled{opacity:.55;cursor:default}
+
+/* Google Ads card: hand over the downloaded team file */
+#sysGate .stPick{margin-top:10px;font-size:12.5px;line-height:1.45;color:#5b4a1d}
+#sysGate .stPick p{margin:0 0 6px}
+#sysGate .stPick label{display:inline-block;cursor:pointer;text-decoration:underline;font-weight:600}
+#sysGate .stPick small{display:block;margin-top:4px;color:#9a3412}

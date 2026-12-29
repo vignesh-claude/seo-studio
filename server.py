@@ -1245,7 +1245,7 @@ class Handler(BaseHTTPRequestHandler):
             if not self.path.endswith('.woff2') and self.path!='/studio.js':self.send_header('Cache-Control','no-cache, must-revalidate')
             self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw);return
         if self.path=='/ads/find':
-            import ads_connect;return self.send(ads_connect.status())
+            import ads_connect;return self.send(dict(ads_connect.status(),blocked=ads_connect.blocked()))
         if self.path.startswith('/oauth/start'):
             import ads_connect;from urllib.parse import parse_qs
             try:url=ads_connect.start(HOST,(parse_qs(urlsplit(self.path).query).get('email') or [''])[0])
@@ -1336,6 +1336,10 @@ class Handler(BaseHTTPRequestHandler):
             if payload['op']=='brandLogo':
                 from brand_logo import lookup
                 return self.send(lookup(read(payload['id'])['domain']))
+            if payload['op']=='adsTeamFile':
+                import ads_connect
+                try:ads_connect.take_team_file(str(payload.get('content') or '')[:20000]);return self.send({'ok':True})
+                except ValueError as e:return self.send({'error':str(e)},400)
             if payload['op']=='adsTeamFetch':
                 # Opens the team's connection file link in the person's default browser, so it downloads with their own Google account.
                 import ads_connect;t=ads_connect.team()

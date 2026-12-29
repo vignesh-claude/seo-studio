@@ -31,7 +31,7 @@ def sources():
     t=A.CONF.parent/'team-ads.json'
     if t.exists():add('the team file that came with the tool',lambda:json.loads(t.read_text()))
     # The same file, downloaded with the "Use team connection" button (browsers may name it "team-ads (1).json").
-    for folder,name in ((Path.home()/'Downloads','Downloads'),(Path.home()/'Desktop','Desktop'),(Path.home()/'Documents','Documents')):
+    for folder,name in download_dirs():
         try:files=sorted(folder.glob('team-ads*.json'),key=lambda f:f.stat().st_mtime,reverse=True)
         except Exception:files=[]
         for f in files[:3]:add('the team connection file in '+name,lambda f=f:json.loads(f.read_text()))
@@ -108,3 +108,29 @@ def tidy():
             try:shutil.move(str(f),str(Path.home()/'.Trash'/(f.stem+'-'+time.strftime('%H%M%S')+f.suffix)))
             except Exception:pass
     except Exception:pass
+
+def download_dirs():
+    """Where a browser may have saved the team file: the usual folders plus any download folder set in Chrome, Edge, Brave or Arc."""
+    h=Path.home();out=[(h/'Downloads','Downloads'),(h/'Desktop','Desktop'),(h/'Documents','Documents'),(h,'your home folder')]
+    seen={str(f) for f,_ in out}
+    for app in('Google/Chrome','Microsoft Edge','BraveSoftware/Brave-Browser','Arc/User Data'):
+        try:
+            for pref in (h/'Library/Application Support'/app).glob('*/Preferences'):
+                try:
+                    d=(json.loads(pref.read_text(errors='ignore')).get('download') or {}).get('default_directory')
+                    if d and d not in seen and Path(d).is_dir():seen.add(d);out.append((Path(d),'your browser download folder'))
+                except Exception:pass
+        except Exception:pass
+    return out
+def blocked():
+    """True when macOS is not letting the studio look inside Downloads (a privacy setting), so a downloaded file cannot be seen."""
+    try:next(iter((Path.home()/'Downloads').iterdir()),None);return False
+    except PermissionError:return True
+    except Exception:return False
+def take_team_file(text):
+    """The person chose the team file themselves on the card: keep it in the studio folder."""
+    try:d=json.loads(text)
+    except Exception:raise ValueError('That is not the team connection file. Choose the file named team-ads.json.')
+    v={k:str(x).strip() for k,x in (d.items() if isinstance(d,dict) else []) if k in KEYS and str(x).strip()}
+    if 'developer_token' not in v:raise ValueError('That is not the team connection file. Choose the file named team-ads.json.')
+    t=A.CONF.parent/'team-ads.json';t.write_text(json.dumps(v,indent=1));t.chmod(0o600)
