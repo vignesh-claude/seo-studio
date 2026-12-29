@@ -1,0 +1,23 @@
+# Keys and personal settings: never commit
+ads-config.json
+studio-config.json
+.env
+chrome-browser.txt
+# Client data and local history
+projects/*
+!projects/.keep
+test-archive/
+backup-before-neutral/
+clients/
+research/
+qa/
+usage-log.jsonl
+.preflight.json
+*.log
+HANDOFF.md
+# Build and system files
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
