@@ -2086,3 +2086,11 @@ aside button.active{box-shadow:inset 3px 0 #ff5e8f}
 #needBar button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 #needBar .nbCopy{background:#fff;color:#14151a}
 #needBar .nbSkip{background:transparent;color:#c9ccd6;border:1px solid rgba(255,255,255,.22)}
+
+/* Onboarding sheet: Google Sheet or Doc link */
+.sheetLink{display:flex;gap:8px;margin-top:8px}
+.sheetLink input{flex:1;min-width:0;height:40px;padding:0 12px;border:1px solid #d9d9d6;border-radius:10px;background:#fff;font:inherit;font-size:13px;color:#1b1b1f}
+.sheetLink input:focus{outline:2px solid #cbcbc9;border-color:#69696c}
+.sheetLink button{flex:none;height:40px;padding:0 16px;border:1px solid #1b1b1f;border-radius:10px;background:#fff;color:#1b1b1f;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.sheetLink button:hover{background:#1b1b1f;color:#fff}
+.sheetLink button:disabled,.sheetLink input:disabled{opacity:.55;cursor:default}

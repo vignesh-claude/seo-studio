@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     errors=[];p.on('pageerror',lambda err:errors.append(str(err)))
     p.goto('http://'+s.HOST+'/#new')
     p.fill('[name=domain]','example.com');p.fill('[name=market]','India')
-    p.click('#setup button');p.get_by_text('Edit profile',exact=True).click()
+    p.click('#setup button[type=submit]');p.get_by_text('Edit profile',exact=True).click()
     p.fill('[name=competitors]','A\nB');p.click('.profileEdit .primary')
     p.click('#planbtn');p.wait_for_selector('#find',timeout=60000)
     for q,fmt in [('A vs B','Vs'),('B alternatives','Alternatives'),('Best HR','Listicle')]:

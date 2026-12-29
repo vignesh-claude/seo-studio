@@ -34,7 +34,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     with patch.object(s.subprocess,'run',fake):
         p.goto('http://'+s.HOST)
         p.fill('[name=domain]','example.com');p.fill('[name=market]','US')
-        p.click('#setup button');p.click('#planbtn')
+        p.click('#setup button[type=submit]');p.click('#planbtn')
         p.wait_for_selector('#find',timeout=40000)
         p.fill('#find','top tool')
         assert p.input_value('#q0')=='best tool'

@@ -26,6 +26,19 @@ def set_data(folder):
     return str(d)
 DATA.mkdir(exist_ok=True,mode=0o700)
 import claude_env;claude_env.start()
+def need_lib(module,package):
+    """Excel reading and Word export each need one library. Fetch it once, on first use, if this Python lacks it."""
+    import importlib
+    try:importlib.import_module(module);return
+    except ModuleNotFoundError:pass
+    subprocess.run([sys.executable,'-m','pip','install','--user','--quiet',package],capture_output=True,text=True,timeout=180)
+    importlib.invalidate_caches()
+    try:
+        import site
+        if site.getusersitepackages() not in sys.path:sys.path.append(site.getusersitepackages())
+        importlib.import_module(module)
+    except ModuleNotFoundError:raise ValueError('This needs one small library. Open Terminal and run: python3 -m pip install --user '+package+'  Then try again.')
+
 PORT=18761
 HOST=f'127.0.0.1:{PORT}'
 lock=threading.RLock()
@@ -1361,7 +1374,38 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send({'ok':True})
             if payload['op']=='onboarding':
                 from onboarding import extract
+                if str(payload['name']).lower().endswith('.xlsx'):need_lib('openpyxl','openpyxl')
                 return self.send(extract(payload['name'],payload['content']))
+            if payload['op']=='onboardingLink':
+                # A pasted Google Sheet or Doc link: downloaded through the person's own browser sign-in, read, then removed from Downloads.
+                from onboarding import extract,google_export
+                import base64
+                try:
+                    export,ext,what=google_export(payload.get('url'))
+                    # Shared as "anyone with the link can view": read it directly, no browser needed.
+                    try:
+                        import urllib.request,ads_volume
+                        with urllib.request.urlopen(urllib.request.Request(export,headers={'User-Agent':'Mozilla/5.0'}),timeout=30,context=ads_volume.tls()) as r:
+                            raw=r.read(5*1024*1024+1)
+                            if raw[:2]==b'PK' and 'html' not in (r.headers.get('Content-Type') or ''):
+                                if ext=='.xlsx':need_lib('openpyxl','openpyxl')
+                                return self.send(dict(extract(what+ext,base64.b64encode(raw).decode()),name=what,source=what+' · shared link'))
+                    except ValueError:raise
+                    except Exception:pass
+                    # Otherwise it is private: download it through the person's own browser sign-in.
+                    down=Path.home()/'Downloads';before={f.name for f in down.iterdir()} if down.is_dir() else set();t0=time.time()
+                    subprocess.run(['open',export],timeout=20);got=None
+                    while time.time()-t0<40 and not got:
+                        time.sleep(1)
+                        for f in down.glob('*'+ext):
+                            if f.name not in before and f.stat().st_mtime>=t0-2 and f.stat().st_size>0:got=f
+                    if not got:raise ValueError('Could not open this '+what+'. Check that your browser is signed in with a Google account that can open it, or download it as a file and drop it here.')
+                    time.sleep(.5);raw=got.read_bytes();name=got.name
+                    try:shutil.move(str(got),str(Path.home()/'.Trash'/(got.stem+'-'+time.strftime('%H%M%S')+got.suffix)))
+                    except Exception:pass
+                    if ext=='.xlsx':need_lib('openpyxl','openpyxl')
+                    return self.send(dict(extract(name,base64.b64encode(raw).decode()),name=name,source=what))
+                except ValueError as e:return self.send({'error':str(e)},400)
             if payload['op']=='word':
                 try:from word import build
                 except ModuleNotFoundError:

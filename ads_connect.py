@@ -91,7 +91,12 @@ def team():
     """Where the team's shared Google Ads connection file can be downloaded, if the team set one."""
     try:
         d=json.loads((A.CONF.parent/'team.json').read_text());u=str(d.get('ads_file_url') or '')
-        return {'url':u,'name':str(d.get('name') or 'team')} if u.startswith('https://') else None
+        if not u.startswith('https://'):return None
+        # When the browser's first Google account is a personal one, Drive refuses with a 403. The "pick" address
+        # lets the person choose their team account first, then carries on to the download.
+        import urllib.parse;dom=str(d.get('domain') or '')
+        pick='https://accounts.google.com/AccountChooser?'+urllib.parse.urlencode(dict([('continue',u)]+([('hd',dom)] if dom else [])))
+        return {'url':u,'pick':pick,'name':str(d.get('name') or 'team'),'domain':dom}
     except Exception:return None
 
 def tidy():

@@ -73,7 +73,7 @@ def run(deep=False):
         if not have:
             try:
                 import ads_connect as _ac;_t=_ac.team()
-                if _t:out[-1]['team_url']=_t['url'];out[-1]['team_name']=_t['name'];out[-1]['detail']='Not connected yet. One click connects it with the '+_t['name']+' team connection.'
+                if _t:out[-1]['team_url']=_t['pick'];out[-1]['team_name']=_t['name'];out[-1]['detail']='Not connected yet. Press the button and choose your '+(_t['domain'] or _t['name'])+' Google account. A personal Gmail will be refused.'
             except Exception:pass
         elif deep in (True,'ads'):
             try:

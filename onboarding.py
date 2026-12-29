@@ -24,7 +24,7 @@ def extract(name,content):
         try:collect(csv.reader(io.StringIO(raw.decode('utf-8-sig')),strict=True))
         except (UnicodeError,csv.Error):raise ValueError('Export your sheet as a UTF-8 CSV and try again.')
     elif name.lower().endswith('.xlsx'):
-        import openpyxl
+        import openpyxl  # fetched on first use by the studio if this Python does not have it
         try:
             with zipfile.ZipFile(io.BytesIO(raw)) as z:
                 if sum(e.file_size for e in z.infolist())>25000000:raise ValueError()
@@ -34,8 +34,31 @@ def extract(name,content):
             for sheet in book.worksheets:
                 if sheet.sheet_state=='visible':
                     collect(sheet.values,'Worksheet — '+sheet.title)
-    else:raise ValueError('Choose an XLSX or CSV file.')
+    elif name.lower().endswith('.txt'):
+        try:collect([line] for line in raw.decode('utf-8-sig').splitlines())
+        except UnicodeError:raise ValueError('Cannot read this text file. Save it as UTF-8 and try again.')
+    elif name.lower().endswith('.docx'):
+        # A Word file is a zip of XML: read paragraphs and table cells directly, no library needed.
+        import re,html
+        try:
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                if sum(e.file_size for e in z.infolist())>25000000:raise ValueError()
+                xml=z.read('word/document.xml').decode('utf-8')
+        except Exception:raise ValueError('Cannot read this Word file. Try saving it again as .docx.')
+        text=lambda x:html.unescape(''.join(re.findall(r'<w:t(?:\s[^>]*)?>([^<]*)</w:t>',x)))
+        body=re.sub(r'<w:tbl>.*?</w:tbl>',lambda m:'<w:p>'+'</w:p><w:p>'.join('<w:t>'+' | '.join(text(c) for c in re.findall(r'<w:tc>.*?</w:tc>',r,flags=re.S))+'</w:t>' for r in re.findall(r'<w:tr[ >].*?</w:tr>',m.group(0),flags=re.S))+'</w:p>',xml,flags=re.S)
+        collect([text(para)] for para in re.findall(r'<w:p[ >].*?</w:p>',body,flags=re.S))
+    else:raise ValueError('Choose an Excel, CSV, Word or text file.')
     if not rows:raise ValueError('No readable values found. Choose a populated sheet.')
     out=io.StringIO()
     csv.writer(out,lineterminator='\n').writerows(rows)
     return dict(text=out.getvalue(),rows=len(rows))
+
+
+def google_export(url):
+    """From a pasted Google Sheet or Google Doc link, the address that downloads it as a file, and that file's type."""
+    import re
+    m=re.match(r'https://docs\.google\.com/(spreadsheets|document)/(?:u/\d+/)?d/([A-Za-z0-9_-]{20,})',str(url).strip())
+    if not m:raise ValueError('Paste a Google Sheet or Google Doc link (it starts with https://docs.google.com/).')
+    kind,i=m.groups()
+    return ('https://docs.google.com/spreadsheets/d/'+i+'/export?format=xlsx','.xlsx','Google Sheet') if kind=='spreadsheets' else ('https://docs.google.com/document/d/'+i+'/export?format=docx','.docx','Google Doc')

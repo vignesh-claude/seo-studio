@@ -14,7 +14,7 @@ with sync_playwright() as pw:
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(url+'/prototype#start')
-        page.click('#setup button')
+        page.click('#setup button[type=submit]')
         page.click('#panel button.primary')
         page.locator('.pick').first.click()
         assert '13 / 14' in page.inner_text('#total-products')

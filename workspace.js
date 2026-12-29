@@ -714,8 +714,9 @@ function projectStart(){
  <label>Language<div class="launchInput">${icon('AlignLeft',16)}<input required name="language" list="languages" value="English" autocomplete="off"></div></label></div>
  ${suggestions('markets',display(markets,'region'))}${suggestions('languages',display(languages,'language'))}
  <div class="onboard"><label for="sheetFile">Onboarding sheet <span>Optional</span></label>
- <div class="sheetZone"><input type="file" id="sheetFile" accept=".xlsx,.csv" aria-describedby="sheetStatus" ${demo?'disabled':''}>
- <div class="sheetGlyph">${icon('FileText',20)}</div><div class="sheetCopy"><b id="sheetTitle">Choose a file or drop it here</b><small id="sheetStatus" role="status">Excel (.xlsx) or CSV · Up to 5 MB</small></div></div>
+ <div class="sheetZone"><input type="file" id="sheetFile" accept=".xlsx,.csv,.docx,.txt" aria-describedby="sheetStatus" ${demo?'disabled':''}>
+ <div class="sheetGlyph">${icon('FileText',20)}</div><div class="sheetCopy"><b id="sheetTitle">Choose a file or drop it here</b><small id="sheetStatus" role="status">Excel, CSV, Word or text file · Up to 5 MB</small></div></div>
+ <div class="sheetLink"><input type="url" id="sheetUrl" placeholder="or paste a Google Sheet or Google Doc link" autocomplete="off" ${demo?'disabled':''}><button type="button" id="sheetUrlGo" ${demo?'disabled':''}>Read</button></div>
  <div id="sheetInfo"></div></div>
  <button class="primary" type="submit">${demo?'Preview research':'Start onboarding'} ${icon('ArrowRight',18)}</button>
  <div class="launchNote">${icon('Check',14)}${demo?'This walkthrough uses saved Keka data.':'Runs on your Claude account'}<span id="launchDir"></span></div>
@@ -740,7 +741,7 @@ function bindOnboarding(form){
  title.textContent=file.name;status.textContent='Reading sheet…'
  info.replaceChildren()
  try{
- if(!/\.(xlsx|csv)$/i.test(file.name)||file.size>5*1024*1024)throw Error('Choose a CSV or XLSX file up to 5 MB.')
+ if(!/\.(xlsx|csv|docx|txt)$/i.test(file.name)||file.size>5*1024*1024)throw Error('Choose an Excel, CSV, Word or text file up to 5 MB.')
  const content=await new Promise((resolve,reject)=>{
  const reader=new FileReader()
  reader.onload=()=>resolve(reader.result.split(',')[1])
@@ -766,11 +767,31 @@ function bindOnboarding(form){
  clear.type='button';clear.textContent='Remove file'
  clear.onclick=()=>{
  input.value='';state.ready=true;state.notes='';submit.disabled=false
- title.textContent='Choose a file or drop it here';status.textContent='Excel (.xlsx) or CSV · Up to 5 MB'
+ title.textContent='Choose a file or drop it here';status.textContent='Excel, CSV, Word or text file · Up to 5 MB'
  zone.classList.remove('fileError','fileReady');info.replaceChildren();input.focus()
  }
  info.append(clear)
  }
+ // A pasted Google Sheet or Google Doc link: the studio reads it through the person's own Google sign-in in their browser.
+ const url=$('sheetUrl'),go=$('sheetUrlGo')
+ const readLink=async()=>{
+ if(!url.value.trim())return url.focus()
+ state.ready=false;state.notes='';submit.disabled=input.disabled=go.disabled=url.disabled=true
+ zone.classList.remove('fileError','fileReady');title.textContent='Reading from Google…';status.textContent='Opening it with your Google sign-in. This takes a few seconds.';info.replaceChildren()
+ try{
+ const response=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'onboardingLink',url:url.value.trim()})})
+ const result=await response.json()
+ if(!response.ok||!result.text)throw Error(result.error||'Could not read this link.')
+ state.notes='Client onboarding sheet (private context)\n'+result.text;state.ready=true
+ zone.classList.add('fileReady');title.textContent=result.name;status.textContent='Ready · '+result.source+' · '+result.rows+' rows read'
+ const preview=document.createElement('details');preview.innerHTML='<summary>Preview what Claude will receive</summary><pre></pre>';preview.querySelector('pre').textContent=result.text;info.append(preview)
+ }catch(err){zone.classList.add('fileError');title.textContent='Could not read the link';status.textContent=err.message;state.ready=true}
+ input.disabled=go.disabled=url.disabled=false;submit.disabled=!state.ready
+ const clear=document.createElement('button');clear.type='button';clear.textContent='Remove'
+ clear.onclick=()=>{url.value='';state.ready=true;state.notes='';submit.disabled=false;title.textContent='Choose a file or drop it here';status.textContent='Excel, CSV, Word or text file · Up to 5 MB';zone.classList.remove('fileError','fileReady');info.replaceChildren()}
+ info.append(clear)
+ }
+ if(go){go.onclick=readLink;url.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();readLink()}}}
  return state
 }
 
