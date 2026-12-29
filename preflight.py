@@ -32,10 +32,26 @@ def run(deep=False):
         out.append(row('claude','Claude Code installed','ok',ver))
         if deep in (True,'claude'):
             try:
-                r=subprocess.run([cli,'-p','Reply with the single word OK.','--model',os.environ.get('STUDIO_FAST_MODEL','claude-haiku-5-5'),'--output-format','json','--tools','','--strict-mcp-config','--no-session-persistence'],capture_output=True,text=True,timeout=90)
-                j=json.loads(r.stdout or '{}');good=r.returncode==0 and not j.get('is_error') and 'ok' in str(j.get('result','')).lower()
-                out.append(row('claude_login','Claude account signed in and answering','ok' if good else 'fail','Claude answered' if good else (str(j.get('result') or r.stderr or 'No answer')[:160]),'Run "claude" in Terminal and sign in with an account that has Claude Code access.'))
-            except Exception as e:out.append(row('claude_login','Claude account signed in and answering','fail',str(e)[:160],'Run "claude" in Terminal and sign in.'))
+                import claude_env
+                def ask():
+                    r=subprocess.run([cli,'-p','Reply with the single word OK.','--model',os.environ.get('STUDIO_FAST_MODEL','claude-haiku-5-5'),'--output-format','json','--tools','','--strict-mcp-config','--no-session-persistence'],capture_output=True,text=True,timeout=90)
+                    try:j=json.loads(r.stdout or '{}')
+                    except Exception:j={}
+                    return r.returncode==0 and not j.get('is_error') and 'ok' in str(j.get('result','')).lower(),str(j.get('result') or r.stderr or 'No answer')
+                # First the sign-in saved on this Mac, then the one the chat handed down.
+                claude_env.use_saved();good,why=ask();how='saved sign-in on this Mac'
+                if good:claude_env.remember('saved')
+                elif claude_env.SAVED:
+                    claude_env.use_chat();good,why2=ask();how='sign-in from the Claude chat'
+                    if good:claude_env.remember('chat')
+                    else:claude_env.use_saved()
+                low=why.lower();fix='Open Terminal, run "claude", type /login and sign in with an account that has Claude Code access. Then press Check again.'
+                if good:detail='Claude answered ('+how+')'
+                elif any(w in low for w in('401','authenticat','token','login','log in','sign in','credential','api key')):detail='Claude Code is not signed in on this Mac. The chat you are using has its own sign-in; the tool needs the one saved for the "claude" command.'
+                elif any(w in low for w in('limit','quota','credit','billing','429')):detail='Claude Code is signed in, but the account has hit its usage limit.';fix='Wait for the limit to reset or switch to an account with usage left, then press Check again.'
+                else:detail=why[:160]
+                out.append(row('claude_login','Claude account signed in and answering','ok' if good else 'fail',detail,fix))
+            except Exception as e:out.append(row('claude_login','Claude account signed in and answering','fail',str(e)[:160],'Open Terminal, run "claude" and sign in. Then press Check again.'))
         else:out.append(row('claude_login','Claude account signed in and answering','unknown','Not tested yet','Press "Run full check".'))
     try:
         import ads_volume

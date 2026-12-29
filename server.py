@@ -25,6 +25,7 @@ def set_data(folder):
     DATA=d;_DIRS.clear();SETTINGS.write_text(json.dumps(dict(projects_dir=str(d)),indent=1))
     return str(d)
 DATA.mkdir(exist_ok=True,mode=0o700)
+import claude_env;claude_env.start()
 PORT=18761
 HOST=f'127.0.0.1:{PORT}'
 lock=threading.RLock()

@@ -95,7 +95,7 @@ Zip the folder and leave these out. They hold keys, client data or local history
 
 | What you see | What to do |
 |---|---|
-| Claude Code check fails | Run `claude` in Terminal and sign in, then press Check again. |
+| Claude Code check fails, even though your Claude chat works | The chat has its own sign-in. The tool uses the one saved for the `claude` command. Open Terminal, run `claude`, type `/login`, sign in, then press Check again. |
 | Chrome check fails | Open Chrome, make sure the Claude extension is installed and signed in, then press Check again. |
 | "No Claude Code chat has been active in the last hour" | Open Claude Code and say hello in any chat, then press Check again. The studio hands Chrome reading to a Claude Code chat when it builds a brief. |
 | Google Ads "not connected" | Use the Connect button, or fill `ads-config.json`. The studio still works without volumes. |
