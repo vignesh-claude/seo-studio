@@ -991,7 +991,7 @@ function sysGate(deep){let g=document.getElementById('sysGate');if(!g){g=documen
  const sim=(sessionStorage.getItem('sysSim')==='noads'),get=q=>fetch('/preflight'+q).then(r=>r.json()).then(v=>{if(sim)v.rows.forEach(r=>{if(r.key==='ads'&&q)Object.assign(r,{state:'fail',detail:'No Google Ads keys on this Mac',fix:'Copy ads-config.example.json to ads-config.json in the studio folder and fill in the five values, then press Check again.'})});return v}),nap=ms=>new Promise(r=>setTimeout(r,ms))
  // Inside the studio, Connections shows the last result; only "Check again" runs the checks afresh.
  if(!deep&&sessionStorage.getItem('sysOk')){try{const last=JSON.parse(sessionStorage.getItem('sysLast')||'null');if(last&&last.v){g.classList.add('still');draw(last.v,false);const mins=Math.round((Date.now()-last.at)/60000),c=g.querySelector('.stCount');if(c)c.textContent+=' · checked '+(mins<1?'just now':mins+' min ago');return}}catch(e){}}
- ;(async()=>{try{let v=await get('');draw(v,'mac');g.offsetWidth;setTimeout(()=>g.classList.add('still'),900);await nap(1100);draw(v,'claude');let t=Date.now();v=await get('?deep=claude');await nap(Math.max(0,1200-(Date.now()-t)));draw(v,'chrome');await nap(1300);draw(v,'ads');t=Date.now();v=await get('?deep=ads');await nap(Math.max(0,1200-(Date.now()-t)));draw(v,false);try{sessionStorage.setItem('sysLast',JSON.stringify({v,at:Date.now()}))}catch(e){}}catch(e){g.remove()}})()}
+ ;(async()=>{try{let v=await get('');draw(v,'mac');g.offsetWidth;setTimeout(()=>g.classList.add('still'),900);await nap(1100);draw(v,'claude');let t=Date.now();v=await get('?deep=claude');await nap(Math.max(0,1200-(Date.now()-t)));draw(v,'chrome');await nap(1300);draw(v,'ads');t=Date.now();v=await get('?deep=ads');await nap(Math.max(0,1200-(Date.now()-t)));draw(v,false);try{sessionStorage.setItem('sysLast',JSON.stringify({v,at:Date.now()}))}catch(e){};{const a=v.rows.find(x=>x.key==='ads');if(a&&a.state!=='ok'&&a.team_url&&!sessionStorage.getItem('adsAuto')){sessionStorage.setItem('adsAuto','1');adsAuto()}}}catch(e){g.remove()}})()}
 // One-click connect from the yellow card: opens Google's own sign-in, then re-runs the checks when it is done.
 function adsSignIn(b){window.open('/oauth/start','_blank');b.disabled=true;b.textContent='Waiting for you to finish on Google…';const g=document.getElementById('sysGate');clearInterval(window._adsT);let n=0;window._adsT=setInterval(async()=>{n++;const s=await fetch('/ads/find').then(r=>r.json()).catch(()=>null);if(s&&!s.missing.includes('refresh_token')){clearInterval(window._adsT);if(document.getElementById('sysGate')){g._st={};sysGate(1)}}else if(n>120){clearInterval(window._adsT);b.disabled=false;b.textContent='Sign in with Google ↗'}},2500)}
 // Google Ads setup: reuse what is already on this Mac, then Sign in with Google. Key values never reach the page.
@@ -1077,3 +1077,12 @@ function adsTeam(b){window.open(b.dataset.u,'_blank');b.disabled=true;b.textCont
  window._adsT=setInterval(async()=>{n++;const s=await fetch('/ads/find').then(r=>r.json()).catch(()=>null)
   if(s&&!s.missing.length){clearInterval(window._adsT);if(document.getElementById('sysGate')){g._st={};sysGate(1)}}
   else if(n>90){clearInterval(window._adsT);b.disabled=false;b.textContent='Try again ↗'}},2000)}
+
+// No click needed: when Google Ads is not connected and the team has a shared connection, fetch it straight away.
+// The button stays on the card as the fallback (for example when the browser is signed in with a personal Google account).
+async function adsAuto(){const b=document.querySelector('#sysGate .stFixBtn[data-u]');if(!b)return
+ const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'adsTeamFetch'})}).then(r=>r.json()).catch(()=>({error:1}));if(r.error)return
+ const label=b.textContent;b.disabled=true;b.textContent='Connecting with the team connection…';const g=document.getElementById('sysGate');clearInterval(window._adsT);let n=0
+ window._adsT=setInterval(async()=>{n++;const s=await fetch('/ads/find').then(r=>r.json()).catch(()=>null)
+  if(s&&!s.missing.length){clearInterval(window._adsT);if(document.getElementById('sysGate')){g._st={};sysGate(1)}}
+  else if(n>20){clearInterval(window._adsT);b.disabled=false;b.textContent=label}},2000)}

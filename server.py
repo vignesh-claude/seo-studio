@@ -1323,6 +1323,11 @@ class Handler(BaseHTTPRequestHandler):
             if payload['op']=='brandLogo':
                 from brand_logo import lookup
                 return self.send(lookup(read(payload['id'])['domain']))
+            if payload['op']=='adsTeamFetch':
+                # Opens the team's connection file link in the person's default browser, so it downloads with their own Google account.
+                import ads_connect;t=ads_connect.team()
+                if not t:return self.send({'error':'No team connection is set.'})
+                subprocess.run(['open',t['url']],timeout=20);return self.send({'opened':True})
             if payload['op']=='claudeLogin':
                 # Opens Terminal on Claude Code's own sign-in; the person signs in there.
                 f=claude_env.login_script()
