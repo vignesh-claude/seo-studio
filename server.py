@@ -26,6 +26,7 @@ def set_data(folder):
     return str(d)
 DATA.mkdir(exist_ok=True,mode=0o700)
 import claude_env;claude_env.start()
+CLAUDE_SIGN=None
 def need_lib(module,package):
     """Excel reading and Word export each need one library. Fetch it once, on first use, if this Python lacks it."""
     import importlib
@@ -1345,6 +1346,35 @@ class Handler(BaseHTTPRequestHandler):
                 import ads_connect;t=ads_connect.team()
                 if not t:return self.send({'error':'No team connection is set.'})
                 subprocess.run(['open',t['url']],timeout=20);return self.send({'opened':True})
+            if payload['op']=='claudeSignStart':
+                # Runs Claude Code's own sign-in in the background (no Terminal) and hands its sign-in address to the page,
+                # which opens it in the person's browser. The person approves there; nothing is typed here by the tool.
+                global CLAUDE_SIGN
+                import select
+                try:
+                    if CLAUDE_SIGN and CLAUDE_SIGN.poll() is None:CLAUDE_SIGN.kill()
+                except Exception:pass
+                if not shutil.which('claude'):return self.send({'error':'Claude Code was not found on this Mac.'})
+                CLAUDE_SIGN=subprocess.Popen(['claude','auth','login'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+                out='';t0=time.time();m=None
+                while time.time()-t0<15 and not m and CLAUDE_SIGN.poll() is None:
+                    if select.select([CLAUDE_SIGN.stdout],[],[],0.5)[0]:
+                        out+=os.read(CLAUDE_SIGN.stdout.fileno(),4096).decode('utf-8','ignore')
+                        m=re.search(r'https://\S+/oauth/authorize\S+',out)
+                if not m:return self.send({'error':'Could not start the Claude sign-in. Try again.'})
+                return self.send({'url':m.group(0)})
+            if payload['op']=='claudeSignCode':
+                # The person pasted the code Claude showed them after approving: pass it to the waiting sign-in.
+                code=str(payload.get('code') or '').strip()
+                if not code or len(code)>600 or not CLAUDE_SIGN or CLAUDE_SIGN.poll() is not None:return self.send({'error':'Press Sign in with Claude first, then paste the code it shows.'})
+                try:
+                    CLAUDE_SIGN.stdin.write((code+'\n').encode());CLAUDE_SIGN.stdin.flush()
+                    try:CLAUDE_SIGN.wait(timeout=25)
+                    except subprocess.TimeoutExpired:pass
+                except Exception:pass
+                try:r=subprocess.run(['claude','auth','status'],capture_output=True,text=True,timeout=20);ok=bool(json.loads(r.stdout or '{}').get('loggedIn'))
+                except Exception:ok=False
+                return self.send({'signedIn':True} if ok else {'error':'That code did not work. Press Sign in with Claude again and paste the new code.'})
             if payload['op']=='claudeLogin':
                 # Opens Terminal on Claude Code's own sign-in; the person signs in there.
                 f=claude_env.login_script()

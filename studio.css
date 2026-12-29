@@ -2113,3 +2113,40 @@ aside button.active{box-shadow:inset 3px 0 #ff5e8f}
 @keyframes stSignSpin{to{transform:rotate(360deg)}}
 #stSign button{display:block;margin:0 auto 14px;height:46px;padding:0 22px;border-radius:12px;border:0;background:#fff;color:#111;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
 #stSign a{font-size:13px;color:#a1a1aa}
+
+#stSign .stSignWait[hidden],#stSign #stSignStep[hidden]{display:none}
+#stSign .stSignWait{display:flex;justify-content:center;margin:0 0 18px}
+#stSign .stSignHint{font-size:13px;margin:8px 0 10px;color:#a1a1aa}
+#stSign .stSignCode{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+#stSign .stSignCode input{width:280px;height:42px;border-radius:10px;border:1px solid #3f3f46;background:#18181b;color:#fff;padding:0 12px;font:inherit;font-size:13px}
+#stSign .stSignCode button{margin:0;height:42px;background:#27272a;color:#fff;border:1px solid #3f3f46}
+#stSign #stSignGo{margin-bottom:22px}
+
+/* Until the checks are cleared and the studio is entered, nothing of the studio shows behind the start screens */
+html.stLock,html.stLock body{background:#0b0b0d}
+html.stLock body>*:not(#stHero):not(#stSign):not(#sysGate):not(#stLaunch){visibility:hidden!important}
+
+#stSign #stSignGo[hidden]{display:none}
+#stSign .stSignHint a{color:#fff;text-decoration:underline;cursor:pointer}
+
+/* Onboard a client: compact card that fits a laptop window without scrolling */
+@media(min-width:811px){
+.launchScene{max-width:1060px;min-height:0;margin:clamp(0px,calc(50vh - 400px),48px) auto 20px;grid-template-columns:1.3fr 1fr}
+.launchScene>form{padding:clamp(26px,3vw,44px)}.launchScene>form>*{max-width:none}
+.launchScene .launchPath{padding:clamp(26px,2.8vw,40px)}
+.launchScene .launchPath>*{max-width:380px}
+.launchRocket{height:132px;margin-bottom:22px}.lrCore{width:78px;height:78px;border-radius:22px}.lrRing,.lrRing.two{width:240px;height:76px}
+.launchPath h2{font-size:21px;margin-bottom:16px}.launchPath .flowPoint{padding-block:2px;padding-bottom:14px}.launchPath .flowPoint b{font-size:14px}.launchPath .flowPoint p{font-size:12.5px}
+#setup h1{font-size:clamp(28px,2.4vw,34px);margin:12px 0 6px}
+#setup p{margin-bottom:18px;font-size:13.5px}
+#setup .launchInput{margin:6px 0 14px}#setup .launchInput input{height:42px}
+#setup .onboard{margin-bottom:16px}#setup .sheetZone{min-height:68px;padding:10px 14px}
+#setup .sheetLink{margin-top:6px}#setup .sheetLink input,#setup .sheetLink button{height:38px}
+#setup button.primary{min-height:44px}
+#view:has(.launchScene){padding-top:22px;padding-bottom:20px}
+}
+
+/* Onboarding sheet: one optional link field */
+#setup .onboard .launchInput{margin-bottom:0}
+#setup #sheetStatus{display:block;min-height:16px;margin-top:5px;font-size:12px;color:#5f6368}
+#setup #sheetStatus.bad{color:#b42318}

@@ -713,11 +713,9 @@ function projectStart(){
  <label>Target country<div class="launchInput">${icon('Search',16)}<input required name="market" list="markets" placeholder="Search countries" autocomplete="off"></div></label>
  <label>Language<div class="launchInput">${icon('AlignLeft',16)}<input required name="language" list="languages" value="English" autocomplete="off"></div></label></div>
  ${suggestions('markets',display(markets,'region'))}${suggestions('languages',display(languages,'language'))}
- <div class="onboard"><label for="sheetFile">Onboarding sheet <span>Optional</span></label>
- <div class="sheetZone"><input type="file" id="sheetFile" accept=".xlsx,.csv,.docx,.txt" aria-describedby="sheetStatus" ${demo?'disabled':''}>
- <div class="sheetGlyph">${icon('FileText',20)}</div><div class="sheetCopy"><b id="sheetTitle">Choose a file or drop it here</b><small id="sheetStatus" role="status">Excel, CSV, Word or text file · Up to 5 MB</small></div></div>
- <div class="sheetLink"><input type="url" id="sheetUrl" placeholder="or paste a Google Sheet or Google Doc link" autocomplete="off" ${demo?'disabled':''}><button type="button" id="sheetUrlGo" ${demo?'disabled':''}>Read</button></div>
- <div id="sheetInfo"></div></div>
+ <div class="onboard"><label for="sheetUrl">Onboarding sheet <span>Optional</span></label>
+ <div class="launchInput">${icon('FileText',16)}<input type="text" id="sheetUrl" inputmode="url" placeholder="Paste a Google Sheet or Google Doc link" autocomplete="off" aria-describedby="sheetStatus" ${demo?'disabled':''}></div>
+ <small id="sheetStatus" role="status"></small></div>
  <button class="primary" type="submit">${demo?'Preview research':'Start onboarding'} ${icon('ArrowRight',18)}</button>
  <div class="launchNote">${icon('Check',14)}${demo?'This walkthrough uses saved Keka data.':'Runs on your Claude account'}<span id="launchDir"></span></div>
  </form>
@@ -730,68 +728,24 @@ function projectStart(){
 }
 
 function bindOnboarding(form){
- const state={ready:true,notes:''}
- const input=$('sheetFile'),zone=input.parentElement,submit=form.querySelector('[type=submit]')
- const title=$('sheetTitle'),status=$('sheetStatus'),info=$('sheetInfo')
- input.onchange=async()=>{
- const file=input.files[0]
- if(!file)return
- state.ready=false;state.notes='';submit.disabled=input.disabled=true
- zone.classList.remove('fileError','fileReady')
- title.textContent=file.name;status.textContent='Reading sheet…'
- info.replaceChildren()
- try{
- if(!/\.(xlsx|csv|docx|txt)$/i.test(file.name)||file.size>5*1024*1024)throw Error('Choose an Excel, CSV, Word or text file up to 5 MB.')
- const content=await new Promise((resolve,reject)=>{
- const reader=new FileReader()
- reader.onload=()=>resolve(reader.result.split(',')[1])
- reader.onerror=()=>reject(Error('Could not open this file.'))
- reader.readAsDataURL(file)
- })
- const response=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'onboarding',name:file.name,content})})
- const result=await response.json()
- if(!response.ok||!result.text)throw Error(result.error||'Could not read the sheet.')
- state.notes='Client onboarding sheet (private context)\n'+result.text
- state.ready=true
- zone.classList.add('fileReady')
- status.textContent='Ready · Click to replace'
- const preview=document.createElement('details')
- preview.innerHTML='<summary>Preview what Claude will receive</summary><pre></pre>'
- preview.querySelector('pre').textContent=result.text
- info.append(preview)
- }catch(err){
- zone.classList.add('fileError');status.textContent=err.message
+ // The onboarding sheet is an optional Google Sheet or Google Doc link. Nothing is read while typing:
+ // the link is fetched when the person presses Start onboarding, then the brand step starts with it.
+ const state={ready:true,notes:''},url=$('sheetUrl'),status=$('sheetStatus')
+ const say=(t,bad)=>{if(status){status.textContent=t||'';status.classList.toggle('bad',!!bad)}}
+ if(url)url.oninput=()=>{state.notes='';state.read='';say('')}
+ state.load=async()=>{
+  const link=url?url.value.trim():''
+  if(!link){state.notes='';return true}
+  if(state.read===link&&state.notes)return true
+  say('Reading the onboarding sheet…')
+  try{
+   const response=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'onboardingLink',url:link})})
+   const result=await response.json()
+   if(!response.ok||!result.text)throw Error(result.error||'Could not read this link.')
+   state.notes='Client onboarding sheet (private context)\n'+result.text;state.read=link
+   say('Read · '+result.source+' · '+result.rows+' rows');return true
+  }catch(err){state.notes='';say(err.message+' Fix the link, or clear it to start without a sheet.',true);if(url)url.focus();return false}
  }
- input.disabled=false;submit.disabled=!state.ready
- const clear=document.createElement('button')
- clear.type='button';clear.textContent='Remove file'
- clear.onclick=()=>{
- input.value='';state.ready=true;state.notes='';submit.disabled=false
- title.textContent='Choose a file or drop it here';status.textContent='Excel, CSV, Word or text file · Up to 5 MB'
- zone.classList.remove('fileError','fileReady');info.replaceChildren();input.focus()
- }
- info.append(clear)
- }
- // A pasted Google Sheet or Google Doc link: the studio reads it through the person's own Google sign-in in their browser.
- const url=$('sheetUrl'),go=$('sheetUrlGo')
- const readLink=async()=>{
- if(!url.value.trim())return url.focus()
- state.ready=false;state.notes='';submit.disabled=input.disabled=go.disabled=url.disabled=true
- zone.classList.remove('fileError','fileReady');title.textContent='Reading from Google…';status.textContent='Opening it with your Google sign-in. This takes a few seconds.';info.replaceChildren()
- try{
- const response=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'onboardingLink',url:url.value.trim()})})
- const result=await response.json()
- if(!response.ok||!result.text)throw Error(result.error||'Could not read this link.')
- state.notes='Client onboarding sheet (private context)\n'+result.text;state.ready=true
- zone.classList.add('fileReady');title.textContent=result.name;status.textContent='Ready · '+result.source+' · '+result.rows+' rows read'
- const preview=document.createElement('details');preview.innerHTML='<summary>Preview what Claude will receive</summary><pre></pre>';preview.querySelector('pre').textContent=result.text;info.append(preview)
- }catch(err){zone.classList.add('fileError');title.textContent='Could not read the link';status.textContent=err.message;state.ready=true}
- input.disabled=go.disabled=url.disabled=false;submit.disabled=!state.ready
- const clear=document.createElement('button');clear.type='button';clear.textContent='Remove'
- clear.onclick=()=>{url.value='';state.ready=true;state.notes='';submit.disabled=false;title.textContent='Choose a file or drop it here';status.textContent='Excel, CSV, Word or text file · Up to 5 MB';zone.classList.remove('fileError','fileReady');info.replaceChildren()}
- info.append(clear)
- }
- if(go){go.onclick=readLink;url.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();readLink()}}}
  return state
 }
 
@@ -988,7 +942,7 @@ function sysGate(deep){let g=document.getElementById('sysGate');if(!g){g=documen
   const ord=['mac','claude','chrome','ads'];let hand='';const tiles=groups.map(([k,name,why,keys])=>{const rows=keys.map(x=>by[x]).filter(Boolean);let st=busy===k?'wait':'idle',note=''
    if(v){const bad=rows.find(r=>r.state==='fail'),unk=rows.find(r=>r.state==='unknown'),man=rows.filter(r=>r.state==='manual')
     if(bad&&bad.need!=='required'){st='opt';note='<p class="stFix"><b>'+e(bad.detail)+'</b>'+(k==='ads'?'':e(bad.fix))+'</p><p class="stLose">Without it: '+(k==='ads'?'no search volumes or traffic projection. ':'briefs cannot read AI answers or reviews. ')+(k==='ads'?'Everything else works.':'Brand onboarding and keyword research still work.')+'</p>'+(k==='ads'?(bad.team_url?'<button type="button" class="stFixBtn" data-u="'+e(bad.team_url)+'" onclick="adsTeam(this)">Use '+e(bad.team_name)+' team connection ↗</button><button type="button" class="stFixAlt" onclick="adsSetup()">Other ways to connect</button>':bad.signin?'<button type="button" class="stFixBtn" onclick="adsSignIn(this)">Sign in with Google ↗</button><button type="button" class="stFixAlt" onclick="adsSetup()">Other ways to connect</button>':'<button type="button" class="stFixBtn" onclick="adsSetup()">Connect Google Ads →</button>'):'')}
-    else if(bad){st='fix';note='<p class="stFix"><b>'+e(bad.detail)+'</b>'+e(bad.fix)+'</p>'+(bad.login?'<button type="button" class="stFixBtn" onclick="claudeSignIn(this)">Sign in to Claude Code ↗</button>':'')}
+    else if(bad){st='fix';note='<p class="stFix"><b>'+e(bad.detail)+'</b>'+e(bad.fix)+'</p>'+(bad.login?'<button type="button" class="stFixBtn" onclick="stSignIn(1)">Sign in to Claude Code ↗</button>':'')}
     else if(unk){st=busy===k?'wait':'idle'}
     else if(man.length){st=man.every(r=>done(r.key))?'ok':'hand';note='<div class="stHand">'+man.map(r=>'<label><input type="checkbox" data-hand="'+r.key+'" '+(done(r.key)?'checked':'')+'><span title="'+e(r.fix)+'"><b>'+e(r.name)+'</b></span></label>').join('')+'</div>'}
     else{st='ok';note='<p class="stOk">'+e(rows.map(r=>r.detail).filter(Boolean).slice(-1)[0]||'').replace(/\s*\((GOOGLE_ADS_\* keys|ads-config\.json)\)/,'')+'</p>'
@@ -1000,7 +954,7 @@ function sysGate(deep){let g=document.getElementById('sysGate');if(!g){g=documen
   const chromeOk=(v?v.rows:[]).filter(r=>r.state==='manual').every(r=>done(r.key)),core=v&&v.ready&&!v.rows.some(r=>r.state==='unknown')&&chromeOk,ads=v&&(by.ads||{}).state,oks=groups.map(([k,,,keys])=>!!(v&&keys.every(x=>by[x]&&(by[x].state==='ok'||(by[x].state==='manual'&&done(x))))&&(!busy||ord.indexOf(k)<ord.indexOf(busy)))),ready=oks.filter(Boolean).length,lead=oks.indexOf(false)<0?4:oks.indexOf(false),tested=n=>!busy||n<ord.indexOf(busy)
   g.innerHTML='<div class="stStars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'+(sessionStorage.getItem('sysOk')?'<button type="button" class="stClose" id="sysClose">Back to the studio ✕</button>':'')+'<div class="stBrand">'+stMark+'<b>PipeRocket</b><span>SEO Studio</span></div><div class="stScene"><div class="stMain"><div class="stHead"><div><div class="launchEyebrow"><span></span>Before you start</div><h1>Get this Mac ready</h1><p class="stLead">SEO Studio runs on your own Claude Code, Google Ads and Chrome. Four things need to be connected once.</p></div><div class="stDial'+(ready===4?' full':'')+'" style="--p:'+(ready*25)+'"><div class="stDialRing"></div><div class="stDialIn">'+stRk(46)+'</div><b>'+ready+'<small>/4</small></b><span>'+(ready===4?'Ready for launch':busy?'Running checks':'Systems ready')+'</span></div></div>'+
    '<div class="stTrack'+(ready===4?' go':'')+'"><div class="stRail"><em></em></div>'+groups.map((x,n)=>'<span class="stStop'+(oks[n]?' on':v&&tested(n)?' miss':'')+'" style="left:'+(n*25+12.5)+'%">'+(oks[n]?'✓':v&&tested(n)?'!':n+1)+'</span>').join('')+'<div class="stShip">'+stRk(34)+'</div></div><div class="stCount">'+(busy?'Checking '+({mac:'the workspace folder',claude:'Claude Code',chrome:'Chrome',ads:'Google Ads'}[busy]||'')+'…':ready===4?'All systems go':ready+' of 4 ready')+'</div><div class="stGrid">'+tiles+'</div>'+hand+
-   '<div class="stActs"><button type="button" class="primary" id="sysGo" '+(core?'':'disabled')+'>'+(busy?'Checking…':core?(g._n!==undefined&&g._n<4&&ready===4?'Launching…':ready===4?'Open the studio →':ads!=='ok'&&ready===3?'Open without search volumes →':'Open with what is ready →'):(v&&v.ready&&!chromeOk?'Confirm the Chrome items to continue':'Fix the items above'))+'</button><button type="button" id="sysAgain" '+(busy?'disabled':'')+'>Check again</button></div></div>'+
+   '<div class="stActs"><button type="button" class="primary" id="sysGo" '+(core?'':'disabled')+'>'+(busy?'Checking…':core?(g._n!==undefined&&g._n<4&&ready===4?'Launching…':ready===4?'Open the studio →':ads!=='ok'&&ready===3?'Open without search volumes →':'Open with what is ready →'):(v&&v.ready&&!chromeOk?'Confirm the Chrome items to continue':'Fix the items above'))+'</button><button type="button" id="sysAgain" '+(busy?'disabled':'')+(!busy&&ready===4?' style="display:none"':'')+'>Check again</button></div></div>'+
    '<div class="stSide"><h2>After launch</h2><ol><li><b>Brand onboarding</b><span>Enter a website and country. The studio reads the site and builds the brand profile.</span></li><li><b>Keyword research</b><span>Buyer keywords by page type, with search volumes and what the site already has.</span></li><li><b>Content writing</b><span>Requirements, brief, outline and draft, each checked before the next.</span></li></ol><p>Checked once a week on each machine. Each client is saved as its own folder in your projects folder. Your keys and client data stay on this Mac.</p></div></div>'
   const pos=lead?lead*25-12.5:0,was=g._pos===undefined?pos:g._pos,ship=g.querySelector('.stShip'),fill=g.querySelector('.stRail em');ship.style.left=fill.style.width=was+'%';g._pos=pos;requestAnimationFrame(()=>requestAnimationFrame(()=>{ship.style.left=fill.style.width=pos+'%'}))
   if(ready===4&&!busy&&core&&g._n!==undefined&&g._n<4&&!g._lift&&!sessionStorage.getItem('sysOk')){g._lift=1;setTimeout(()=>{if(document.getElementById('sysGate'))sysEnter()},2300)}
@@ -1011,8 +965,11 @@ function sysGate(deep){let g=document.getElementById('sysGate');if(!g){g=documen
   g.querySelectorAll('[data-hand]').forEach(c=>c.onchange=()=>{localStorage.setItem('sysHand_'+c.dataset.hand,c.checked?'1':'0');draw(v,busy)})}
  const sim=(sessionStorage.getItem('sysSim')==='noads'),get=q=>fetch('/preflight'+q).then(r=>r.json()).then(v=>{if(sim)v.rows.forEach(r=>{if(r.key==='ads'&&q)Object.assign(r,{state:'fail',detail:'No Google Ads keys on this Mac',fix:'Copy ads-config.example.json to ads-config.json in the studio folder and fill in the five values, then press Check again.'})});return v}),nap=ms=>new Promise(r=>setTimeout(r,ms))
  // Inside the studio, Connections shows the last result; only "Check again" runs the checks afresh.
- if(!deep&&sessionStorage.getItem('sysOk')){try{const last=JSON.parse(sessionStorage.getItem('sysLast')||'null');if(last&&last.v){g.classList.add('still');draw(last.v,false);const mins=Math.round((Date.now()-last.at)/60000),c=g.querySelector('.stCount');if(c)c.textContent+=' · checked '+(mins<1?'just now':mins+' min ago');return}}catch(e){}}
- ;(async()=>{try{let v=await get('');draw(v,'mac');g.offsetWidth;setTimeout(()=>g.classList.add('still'),900);await nap(1100);draw(v,'claude');let t=Date.now();v=await get('?deep=claude');await nap(Math.max(0,1200-(Date.now()-t)));draw(v,'chrome');await nap(1300);draw(v,'ads');t=Date.now();v=await get('?deep=ads');await nap(Math.max(0,1200-(Date.now()-t)));draw(v,false);/* no saved Claude Code sign-in: open the sign-in by itself, once per browser session */if(v.rows.some(x=>x.login)&&!sessionStorage.getItem('claudeAuto')){sessionStorage.setItem('claudeAuto','1');const cb=g.querySelector('.stFixBtn[onclick^="claudeSignIn"]');if(cb)claudeSignIn(cb)};try{sessionStorage.setItem('sysLast',JSON.stringify({v,at:Date.now()}))}catch(e){};{const a=v.rows.find(x=>x.key==='ads');if(a&&a.state!=='ok'&&a.team_url&&!sessionStorage.getItem('adsAuto')){sessionStorage.setItem('adsAuto','1');adsAuto()}}}catch(e){g.remove()}})()}
+ if(!deep&&sessionStorage.getItem('sysOk')){try{const last=JSON.parse(sessionStorage.getItem('sysLast')||'null');if(last&&last.v){g.classList.add('still');draw(last.v,false);const mins=Math.round((Date.now()-last.at)/60000),c=g.querySelector('.stCount');if(c)c.textContent+=' · checked '+(mins<1?'just now':mins+' min ago');return}}catch(e){}
+  // Opened from Connections with nothing remembered in this tab (the studio was entered on an earlier pass): show the
+  // cleared cards from the quick check, with no re-run. Only a real problem found by that check shows a card as failed.
+  ;(async()=>{try{const v=await fetch('/preflight').then(r=>r.json());if(!v.passed)throw 0;v.rows.forEach(r=>{if(r.state==='unknown'){r.state='ok';r.detail='Cleared earlier on this Mac'}});g.classList.add('still');draw(v,false);try{sessionStorage.setItem('sysLast',JSON.stringify({v,at:Date.now()}))}catch(e){}}catch(e){g._st={};sysGate(1)}})();return}
+ ;(async()=>{const STEP=4000;/* each of the four checks stays on screen for 4 seconds, one after the other */try{let v=await get('');draw(v,'mac');g.offsetWidth;setTimeout(()=>g.classList.add('still'),900);await nap(STEP);draw(v,'claude');let t=Date.now();v=await get('?deep=claude');await nap(Math.max(0,STEP-(Date.now()-t)));draw(v,'chrome');await nap(STEP);draw(v,'ads');t=Date.now();v=await get('?deep=ads');await nap(Math.max(0,STEP-(Date.now()-t)));draw(v,false);try{sessionStorage.setItem('sysLast',JSON.stringify({v,at:Date.now()}))}catch(e){};{const a=v.rows.find(x=>x.key==='ads');if(a&&a.state!=='ok'&&a.team_url&&!sessionStorage.getItem('adsAuto')){sessionStorage.setItem('adsAuto','1');adsAuto()}}}catch(e){g.remove()}})()}
 // One-click connect from the yellow card: opens Google's own sign-in, then re-runs the checks when it is done.
 function adsSignIn(b){window.open('/oauth/start','_blank');b.disabled=true;b.textContent='Waiting for you to finish on Google…';const g=document.getElementById('sysGate');clearInterval(window._adsT);let n=0;window._adsT=setInterval(async()=>{n++;const s=await fetch('/ads/find').then(r=>r.json()).catch(()=>null);if(s&&!s.missing.includes('refresh_token')){clearInterval(window._adsT);if(document.getElementById('sysGate')){g._st={};sysGate(1)}}else if(n>120){clearInterval(window._adsT);b.disabled=false;b.textContent='Sign in with Google ↗'}},2500)}
 // Google Ads setup: reuse what is already on this Mac, then Sign in with Google. Key values never reach the page.
@@ -1064,12 +1021,12 @@ async function pickFolder(){const post=b=>fetch('/run',{method:'POST',headers:{'
 // The opening: hero with the PipeRocket mark, then the pre-checks, then an entry animation into the studio.
 const stMark='<svg class="stMark" viewBox="-6 200 380 360" aria-hidden="true"><path class="mB" d="M168 210 L5 390 Q-4 404 12 404 H170 Z" fill="#00AEEF"/><path class="mR" d="M170 208 H350 Q364 208 364 222 V375 L188 548 Q172 558 170 540 Z" fill="#FF0A2B"/></svg>'
 const stRk=n=>'<svg class="rocket" viewBox="0 0 24 24" width="'+n+'" height="'+n+'" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path class="flame" d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path class="body" d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path class="fin" d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path class="fin" d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>'
-function sysHero(passed){const h=document.createElement('div');h.id='stHero'
+function sysHero(passed){document.documentElement.classList.add('stLock');const h=document.createElement('div');h.id='stHero'
  h.innerHTML='<div class="stStars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="stFlyby">'+stRk(46)+'</div><div class="stHeroIn"><div class="stLogo">'+stMark+'<b>'+'PipeRocket'.split('').map((c,n)=>'<em style="animation-delay:'+(1.3+n*0.045)+'s">'+c+'</em>').join('')+'</b></div><span class="stTag">SEO Studio</span><h1>From a website to a publish-ready page.</h1><p>Brand onboarding, keyword research and content writing, run on your own Claude Code.</p>'+(passed?'<div class="stWait"><i></i>Opening your studio…</div>':'<button type="button" id="stStart">'+stRk(18)+'Get started</button><small>First, a quick check that this Mac is connected.</small>')+'</div>'
  document.body.appendChild(h)
- if(passed)setTimeout(()=>sysEnter(),2600);else h.querySelector('#stStart').onclick=e=>{e.currentTarget.classList.add('go');setTimeout(()=>{h.classList.add('out');stSignIn()},520);setTimeout(()=>h.remove(),1120)}}
+ if(passed)setTimeout(()=>sysEnter(),2600);else{fetch('/claude/status').then(r=>r.json()).then(t=>{const b=h.querySelector('#stStart');if(b&&t&&!t.signedIn&&t.found!==false){window._stNeed=true;b.lastChild.textContent='Sign in with Claude';const m=h.querySelector('#stStart+small');if(m)m.textContent='One-time sign-in with your own Claude account, then a quick check of this Mac.'}}).catch(()=>{});h.querySelector('#stStart').onclick=e=>{e.currentTarget.classList.add('go');setTimeout(()=>{h.classList.add('out');stSignIn()},520);setTimeout(()=>h.remove(),1120)}}}
 function sysEnter(){sessionStorage.setItem('sysOk','1');const l=document.createElement('div');l.id='stLaunch';l.innerHTML='<div class="stTrail"></div><div class="stRing"></div><div class="stRocket">'+stRk(96)+'</div><b>Entering the studio</b>';document.body.appendChild(l)
- setTimeout(()=>{['sysGate','stHero'].forEach(k=>{const x=document.getElementById(k);if(x)x.remove()});l.classList.add('lift')},1250);setTimeout(()=>l.remove(),2000)}
+ setTimeout(()=>{document.documentElement.classList.remove('stLock');['sysGate','stHero','stSign'].forEach(k=>{const x=document.getElementById(k);if(x)x.remove()});l.classList.add('lift')},1250);setTimeout(()=>l.remove(),2000)}
 fetch('/preflight').then(r=>r.json()).then(v=>{if((sessionStorage.getItem('sysSim')==='noads'))v.passed=false;if(v.skip||sessionStorage.getItem('sysOk')||/[?&]demo/.test(location.search))return;sysHero(!!v.passed)}).catch(()=>{})
 
 async function claudeSignIn(b){b.disabled=true;const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'claudeLogin'})}).then(r=>r.json()).catch(()=>({error:'Could not open Terminal.'}))
@@ -1119,17 +1076,30 @@ function adsPickUI(b,blocked){if(document.getElementById('adsPick'))return
   if(r.error){msg.textContent=r.error;inp.value='';return}
   clearInterval(window._adsT);const g=document.getElementById('sysGate');if(g){g._st={};sysGate(1)}}}
 
-// Right after "Get started": if this Mac has no saved Claude Code sign-in, show a one-time sign-in screen first,
-// so the checks screen that follows passes Claude Code instead of showing it as a problem.
-async function stSignIn(){
+// One-time Claude sign-in, before the checks. On the first screen the button reads "Sign in with Claude" when this Mac
+// has no saved sign-in; pressing it starts the sign-in at once. Claude Code opens its own sign-in page in the browser.
+async function stSignIn(force){
+ const again=()=>{const g=document.getElementById('sysGate');if(g&&force){g._st={};sysGate(1)}else sysGate(0)}
+ if(document.getElementById('stSign'))return
+ // Cover the page at once, so the studio never shows through while the sign-in state is being read.
+ const d=document.createElement('div');d.id='stSign';document.body.appendChild(d)
  const s=await fetch('/claude/status').then(r=>r.json()).catch(()=>null)
- if(!s||s.signedIn||s.found===false)return sysGate(0)
- const d=document.createElement('div');d.id='stSign'
- d.innerHTML='<div class="stSignIn"><span class="stSignTag">One-time setup</span><h1>Sign in to Claude</h1><p>SEO Studio writes with your own Claude account. A sign-in window is opening now. Approve it in your browser; you can use <b>Continue with Google</b> with your work mail.</p><div class="stSignWait"><i></i><span id="stSignMsg">Opening the sign-in window…</span></div><button type="button" id="stSignAgain">Open the sign-in window again</button><a href="#" id="stSignSkip">Skip for now</a></div>'
- document.body.appendChild(d)
- const msg=d.querySelector('#stSignMsg'),done=()=>{clearInterval(window._ssT);d.remove();sysGate(0)}
- const open=async()=>{const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'claudeLogin'})}).then(r=>r.json()).catch(()=>({error:1}));msg.textContent=r.error?'Could not open the sign-in window. Press the button below to try again.':'Waiting for you to finish signing in…'}
- sessionStorage.setItem('claudeAuto','1');open()
- d.querySelector('#stSignAgain').onclick=open
- d.querySelector('#stSignSkip').onclick=e=>{e.preventDefault();done()}
- window._ssT=setInterval(async()=>{const t=await fetch('/claude/status').then(r=>r.json()).catch(()=>null);if(t&&t.signedIn){msg.textContent='Signed in. Starting the checks…';clearInterval(window._ssT);setTimeout(done,900)}},3000)}
+ if(!s||s.signedIn||s.found===false){again();return setTimeout(()=>d.remove(),350)}
+ d.innerHTML='<div class="stSignIn"><span class="stSignTag">One-time setup</span><h1>Sign in to Claude</h1><p>SEO Studio writes with your own Claude account. Approve the sign-in in the Claude page that opens in your browser. You can use <b>Continue with Google</b> with your work mail.</p><button type="button" id="stSignGo">Sign in with Claude ↗</button><div class="stSignWait" hidden><i></i><span id="stSignMsg"></span></div><div id="stSignStep" hidden><p class="stSignHint">Claude page did not open? <a id="stSignUrl" target="_blank" rel="noopener">Open it here</a>, approve, then paste the code it shows:</p><div class="stSignCode"><input id="stSignCode" placeholder="Paste the code" autocomplete="off" spellcheck="false"><button type="button" id="stSignSend">Continue</button></div></div><a href="#" id="stSignSkip">Skip for now</a></div>'
+ const q=x=>d.querySelector(x),msg=q('#stSignMsg'),say=t=>{q('.stSignWait').hidden=!t;msg.textContent=t||''}
+ // Signed in: back to the first screen, which now reads "Get started"; the checks run when the person presses it.
+ const done=()=>{clearInterval(window._ssT);if(force)again();else sysHero(false);setTimeout(()=>d.remove(),350)}
+ const ok=()=>{clearInterval(window._ssT);say('Signed in.');setTimeout(done,900)}
+ const go=async()=>{const b=q('#stSignGo');b.hidden=true;say('Opening Claude in your browser…')
+  const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'claudeSignStart'})}).then(r=>r.json()).catch(()=>({error:'Could not start the sign-in. Try again.'}))
+  if(r.error){b.hidden=false;return say(r.error)}
+  q('#stSignUrl').href=r.url;q('#stSignStep').hidden=false;say('Waiting for you to approve in the Claude page…')
+  clearInterval(window._ssT);window._ssT=setInterval(async()=>{const t=await fetch('/claude/status').then(r=>r.json()).catch(()=>null);if(t&&t.signedIn)ok()},3000)}
+ q('#stSignGo').onclick=go
+ const send=async()=>{const c=q('#stSignCode').value.trim();if(!c)return q('#stSignCode').focus();say('Checking the code…')
+  const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'claudeSignCode',code:c})}).then(r=>r.json()).catch(()=>({error:'Could not check the code. Try again.'}))
+  if(r.signedIn)ok();else say(r.error||'That code did not work.')}
+ q('#stSignSend').onclick=send;q('#stSignCode').onkeydown=e=>{if(e.key==='Enter')send()}
+ q('#stSignSkip').onclick=e=>{e.preventDefault();clearInterval(window._ssT);if(!force)sysGate(0);setTimeout(()=>d.remove(),350)}
+ // The person already pressed "Sign in with Claude" on the first screen: start straight away.
+ if(window._stNeed){window._stNeed=false;go()}}

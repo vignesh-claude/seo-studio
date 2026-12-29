@@ -173,7 +173,9 @@ function newScreen(){
  if(!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(host))throw Error()
  }catch{domain.setCustomValidity('Enter a website such as example.com');domain.reportValidity();return}
  const b=form.querySelector('button[type=submit]')
- b.disabled=true;b.setAttribute('aria-busy','true');b.textContent='Starting research…'
+ b.disabled=true;b.setAttribute('aria-busy','true')
+ if(sheet.load){b.textContent='Reading the onboarding sheet…';if(!(await sheet.load())){b.disabled=false;b.removeAttribute('aria-busy');b.innerHTML='Start onboarding '+icon('ArrowRight',18);return}}
+ b.textContent='Starting research…'
  await run('brand',{...Object.fromEntries(new FormData(form)),notes:sheet.notes})
  b.disabled=false;b.removeAttribute('aria-busy');b.innerHTML='Research brand '+icon('ArrowRight',18)}
 }
