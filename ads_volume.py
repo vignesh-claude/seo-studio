@@ -12,7 +12,7 @@ _version={'v':None}
 _geo={}
 _lang={}
 
-ENV_FILES=[CONF.parent/'.env',Path.home()/'gojournal/pythonfiles/.env']
+ENV_FILES=[CONF.parent/'.env']
 ENV_KEYS=dict(developer_token='GOOGLE_ADS_DEVELOPER_TOKEN',client_id='GOOGLE_ADS_CLIENT_ID',client_secret='GOOGLE_ADS_CLIENT_SECRET',refresh_token='GOOGLE_ADS_REFRESH_TOKEN',customer_id='GOOGLE_ADS_CUSTOMER_ID',login_customer_id='GOOGLE_ADS_LOGIN_CUSTOMER_ID')
 
 def from_env():
