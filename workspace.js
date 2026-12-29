@@ -1,26 +1,3 @@
-function overview(){
- const count=(n,label)=>n+' '+label+(n===1?'':'s')
- const cards=[
- ['Building2','Brand onboarding',c.brand?count(c.brand.products.length,c.brand.offering_type==='services'?'service':'product')+' · '+count(c.brand.competitors.length,'competitor'):'The studio reads the site and builds the profile.',c.brand?'Review profile':'View research',names[0],true],
- ['Layers','Keyword research',c.plan?c.plan.pages.length+' page clusters · '+new Set(c.plan.pages.map(p=>p.type)).size+' page types':'Pick what to include, then get buyer keywords with search volumes.',c.plan?'Choose a keyword':'Start keyword research',c.plan?names[1]:names[0],!!c.brand],
- ['PenLine','Content writing',c.plan?count(c.briefs?.length||0,'brief')+' · '+count(c.drafts.length,'article'):'Unlocks after keyword research.','Add content requirements','Writing desk',!!c.plan]]
- const done=[!!c.brand,!!c.plan,c.drafts.length>0],next=done.indexOf(false)
- const has=c.plan&&Object.keys(c.metrics||{}).length,pr=has?projection():null
- const kpis=c.plan?(has?[['Pages planned',c.plan.pages.length],['Searches a month',pr.rows.reduce((n,r)=>n+Math.max(0,r.vol),0).toLocaleString()],['Expected visits',n1(pr.rows.reduce((n,r)=>n+r.visits,0))],['Expected leads',n1(pr.rows.reduce((n,r)=>n+r.leads,0))]]:[['Pages planned',c.plan.pages.length],['Page types',new Set(c.plan.pages.map(p=>p.type)).size],['Briefs',c.briefs?.length||0],['Articles',c.drafts.length]]):[]
- const b0=c.brand,stats=[b0?[[b0.products.length,b0.offering_type==='services'?'services':'products'],[b0.competitors.length,'competitors'],[(b0.industries||[]).length,'industries'],[(b0.company_types||[]).length,'company types']].filter(s=>s[0]):[],c.plan?[[c.plan.pages.length,'pages'],[new Set(c.plan.pages.map(p=>p.type)).size,'page types']]:[],c.plan?[[c.briefs?.length||0,'briefs'],[c.drafts.length,'articles']]:[]]
- $('panel').innerHTML='<div class="ovHead"><div class="brandMark" aria-hidden="true">'+esc((Array.from((c.brand?.company||c.domain).trim())[0]||'•').toUpperCase())+'</div><div class="ovTitle"><h1>'+esc(c.brand?.company||c.domain)+'</h1><div class="ovMeta"><a href="https://'+esc(c.domain)+'" target="_blank" rel="noreferrer">'+esc(c.domain.replace(/^www\./,''))+' ↗</a><span>'+icon('Globe',13)+' '+esc(c.market)+' · '+esc(c.language)+'</span>'+(c.brand?.offering_type?'<span class="modelTag">'+esc({services:'Services company',products:'Product company',hybrid:'Services + products'}[c.brand.offering_type]||c.brand.offering_type)+'</span>':'')+'</div></div></div>'+
- (kpis.length?'<div class="ovKpis">'+kpis.map(([l,v])=>'<div><small>'+l+'</small><strong>'+v+'</strong></div>').join('')+(has?'<em>Visits and leads are assumptions from the plan’s search volume.</em>':'')+'</div>':'')+
- (()=>{const h=next<0?2:next,[hic,ht,hinfo,hact,hview]=cards[h]
- const blurb=['The studio reads the site and builds the profile.','Pick what to include, then get buyer keywords with search volumes.','Choose a keyword, then move through requirements, brief, outline and draft.'][h]
- const feed=h>0?stats[h-1]:[],own=stats[h]
- return '<nav class="ovPath" aria-label="Project stages">'+cards.map(([ic,title,info,action,t,enabled],i)=>'<button type="button" '+(done[i]?'data-view="'+t+'"':'disabled')+' class="'+(done[i]?'isDone':i===h?'isNext':'isLocked')+'"><i>'+(done[i]?icon('Check',15):'0'+(i+1))+'</i><b>'+title+'</b><span>'+(done[i]?(i===0?'Review profile':'Open'):i===h?'Up next':'Locked')+'</span></button>').join('')+'</nav>'+
- '<section class="ovPad"><div class="ovPadTxt"><small>Step 0'+(h+1)+' of 3 · '+(next<0?'In progress':'Up next')+'</small><h2>'+ht+'</h2><p>'+blurb+'</p><button data-view="'+hview+'" class="primary ovGo">'+hact+' '+icon('ArrowRight',16)+'</button></div>'+
- ((own.length?own:feed).length?'<div class="ovPadNums"><small>'+(own.length?'So far':'Built from the brand profile')+'</small><div>'+(own.length?own:feed).map(([n,l])=>'<div><strong>'+n+'</strong><span>'+l+'</span></div>').join('')+'</div></div>':'')+'</section>'})()+'<div id="compose"></div>'+((c.briefs?.length||c.drafts.length)?'<h2 class="ovSub">Recent work</h2>':'')+'<div class="recent">'+[...c.drafts].reverse().slice(0,4).map((d,n)=>'<button class="briefrow" onclick="openDoc('+(c.drafts.length-1-n)+')"><span class="rIco a">'+icon('FileText',16)+'</span><span><b>'+esc(d.target)+'</b><em>Article</em></span><small>Edit article →</small></button>').join('')+(c.briefs||[]).slice(-3).reverse().map((b,n)=>'<button class="briefrow" onclick="openResearch('+(c.briefs.length-1-n)+')"><span class="rIco b">'+icon('ScanSearch',16)+'</span><span><b>'+esc(b.target)+'</b><em>Search brief</em></span><small>View brief →</small></button>').join('')+(!c.drafts.length&&!c.briefs?.length?'<p class="recentEmpty"></p>':'')+'</div>'
- preloadLogos(c)
- if(c.brand)loadBrandMark(c.id,document.querySelector('.ovHead .brandMark'),c.brand.company)
- document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view))
- if(c.plan)compose($('compose'))
-}
 function compose(host){
  const modes=['Listicle','Vs','Alternatives','Other']
  const tag=(n,req)=>'<label class="fLabel">'+n+(req?'':' <em>Optional</em>')+'</label>'
@@ -1057,27 +1034,6 @@ async function redoPlan(){
  if(!await sure('Re-run keyword research?','This researches '+(c.brand?.company||c.domain)+' again and replaces the current plan'+(n?' of '+n+' pages':'')+'. It takes several minutes. The current plan is kept as the previous plan, and briefs and drafts stay.','Yes, re-run'))return
  run('plan',{guidance:c.guidance||'',redo:true})
 }
-// Competitor coverage: what the selected competitors publish, read from their sitemaps during keyword research.
-function competitorView(){
- const m=c.competitor_map,pages=c.plan?.pages||[]
- const cols=[['listicle','Listicle'],['vs','Vs'],['alternatives','Alternatives'],['pricing','Pricing'],['reviews','Reviews'],['industry','Industry'],['company type','Company type'],['migration','Migration'],['product','Product pages']]
- const planType=t=>({'Pricing and reviews':['pricing','reviews']}[t]||[String(t).toLowerCase()])
- const mine={};pages.forEach(p=>planType(p.type).forEach(k=>mine[k]=(mine[k]||0)+1))
- const stop=new Set('the a an for in of and to with software tool tools app platform system solution solutions management best top india online cloud free'.split(' '))
- const key=t=>String(t).toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>1&&!stop.has(x))
- const planKeys=pages.map(p=>new Set(key(p.keyword)))
- const inPlan=t=>{const k=key(t);return k.length&&planKeys.some(s=>k.every(x=>s.has(x)||s.has(x+'s')||s.has(x.replace(/s$/,''))))}
- const head='<div class="kwHero"><div class="kwHead"><div><div class="k">02 / Keyword research · '+esc(c.brand?.company||c.domain)+'</div><h1>Keyword research</h1><p>What your competitors publish, read from their sitemaps.</p></div><div class="kwSide"><div class="viewSwitch" role="tablist"><button role="tab" onclick="kwView=\'keywords\';keywords()">Keywords by page type</button><button role="tab" onclick="kwView=\'projection\';keywords()">Traffic and leads projection</button><button role="tab" class="on">Competitor coverage</button></div><button type="button" class="kwRedo" onclick="redoPlan()">Re-run keyword research</button></div></div></div>'
- if(!m||!(m.competitors||[]).length){$('panel').innerHTML=head+'<section class="cmCard"><h2>No competitor sitemaps yet</h2><p class="cmNote">Competitor sitemaps are read when keyword research runs. This plan was made before that, so read them now.</p><button class="primary cmRead" id="cmRead">Read competitor sitemaps</button></section>';$('cmRead').onclick=async e=>{e.target.disabled=true;e.target.textContent='Reading sitemaps… about a minute';try{await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'competitorMap',id:c.id})});location.reload()}catch(_){e.target.disabled=false;e.target.textContent='Read competitor sitemaps'}};return}
- const max=Math.max(1,...m.competitors.flatMap(x=>cols.map(([k])=>x.counts[k]||0)))
- const cell=n=>'<td class="'+(n?'':'nil')+'"><span style="--w:'+Math.round(n/max*100)+'%">'+(n||'–')+'</span></td>'
- const rows=m.competitors.map((x,i)=>'<tr class="cmRow" data-i="'+i+'"><th><i class="cmAv hue'+(i%5)+'" aria-hidden="true">'+esc((Array.from(String(x.name).trim())[0]||'•').toUpperCase())+'</i><b>'+esc(x.name)+'</b><small>'+esc(x.domain)+(x.error?' · '+esc(x.error):' · '+x.relevant+' buyer pages of '+x.total.toLocaleString())+'</small></th>'+cols.map(([k])=>cell(x.counts[k]||0)).join('')+'</tr><tr class="cmMore" hidden><td colspan="'+(cols.length+1)+'">'+(cols.filter(([k])=>(x.pages[k]||[]).length).map(([k,l])=>'<div><em>'+l+'<span>'+new Set(x.pages[k].map(([t])=>cmKeyword(k,t))).size+'</span></em>'+(seen=>x.pages[k].map(([t,u])=>{const q=cmKeyword(k,t);if(seen.has(q))return '';seen.add(q);return '<a href="https://'+esc(x.domain+u)+'" target="_blank" rel="noreferrer" title="'+esc(t)+'">'+esc(q)+'</a>'}).join(''))(new Set())+'</div>').join('')||'<div>No buyer pages found in this sitemap.</div>')+'</td></tr>').join('')
- const shared=(m.shared||[]).filter(s=>s.type!=='product'),gaps=shared.filter(s=>!inPlan(s.topic))
- $('panel').innerHTML=head+
- '<section class="cmCard"><div class="cmTop"><h2>Buyer pages by competitor</h2><p class="cmNote">Counts of pages in each competitor’s sitemap that relate to '+esc(c.brand?.company||c.domain)+'’s category. Click a row to see the pages.</p></div><div class="cmScroll"><table class="cmTable"><thead><tr><th>Competitor</th>'+cols.map(([,l])=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody><tr class="cmMine"><th><i class="cmAv you" aria-hidden="true">★</i><b>Your keyword plan</b><small>'+pages.length+' planned pages</small></th>'+cols.map(([k])=>'<td class="'+(mine[k]?'':'nil')+'"><span>'+(k==='product'?'–':mine[k]||'–')+'</span></td>').join('')+'</tr>'+rows+'</tbody></table></div></section>'+
- '<section class="cmCard"><div class="cmTop"><h2>Topics more than one competitor covers</h2><p class="cmNote">'+shared.length+' shared topics · '+gaps.length+' not in your plan yet. These were given to the keyword research as evidence.</p></div>'+(shared.length?'<div class="cmList">'+shared.map(s=>'<div class="cmItem '+(inPlan(s.topic)?'in':'out')+'"><em>'+esc(s.type)+'</em><b>'+esc(s.topic)+'</b><small title="'+esc(s.competitors.join(', '))+'">'+s.competitors.length+' competitors</small><i>'+(inPlan(s.topic)?'In your plan':'Not in plan')+'</i></div>').join('')+'</div>':'<p class="cmNote">No topic is shared by two or more competitors.</p>')+'</section>'
- document.querySelectorAll('.cmRow').forEach(r=>r.onclick=()=>{const n=r.nextElementSibling;n.hidden=!n.hidden;r.classList.toggle('open',!n.hidden)})
-}
 async function pickFolder(){const post=b=>fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json())
  const c=await post({op:'chooseFolder'});if(!c.path)return
  const r=await post({op:'projectsDir',path:c.path});if(r.error)return alert(r.error)
@@ -1092,13 +1048,6 @@ function sysHero(passed){document.documentElement.classList.add('stLock');const 
 function sysEnter(){sessionStorage.setItem('sysOk','1');const l=document.createElement('div');l.id='stLaunch';l.innerHTML='<div class="stTrail"></div><div class="stRing"></div><div class="stRocket">'+stRk(96)+'</div><b>Entering the studio</b>';document.body.appendChild(l)
  setTimeout(()=>{document.documentElement.classList.remove('stLock');['sysGate','stHero','stSign'].forEach(k=>{const x=document.getElementById(k);if(x)x.remove()});l.classList.add('lift')},1250);setTimeout(()=>l.remove(),2000)}
 fetch('/preflight').then(r=>r.json()).then(v=>{if((sessionStorage.getItem('sysSim')==='noads'))v.passed=false;if(v.skip||sessionStorage.getItem('sysOk')||/[?&]demo/.test(location.search))return;sysHero(!!v.passed)}).catch(()=>{})
-
-async function claudeSignIn(b){b.disabled=true;const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'claudeLogin'})}).then(r=>r.json()).catch(()=>({error:'Could not open Terminal.'}))
- if(r.error){b.disabled=false;b.textContent=r.error;return}
- b.textContent='Waiting for you to finish signing in…';const g=document.getElementById('sysGate');clearInterval(window._clT);let n=0
- window._clT=setInterval(async()=>{n++;const s=await fetch('/claude/status').then(r=>r.json()).catch(()=>null)
-  if(s&&s.signedIn){clearInterval(window._clT);if(document.getElementById('sysGate')){g._st={};sysGate(1)}}
-  else if(n>100){clearInterval(window._clT);b.disabled=false;b.textContent='Sign in to Claude Code ↗'}},3000)}
 
 // A step is paused for a Chrome reading: tell the person exactly what to do.
 const NEED_PROMPT='SEO Studio is waiting for a Chrome reading. In the seo-studio folder, run: python3 handoff.py   Then do what it prints, using the Claude in Chrome extension.'
