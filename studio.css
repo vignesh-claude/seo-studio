@@ -2074,3 +2074,15 @@ aside button.active{box-shadow:inset 3px 0 #ff5e8f}
 .stStop.miss{background:#fff7e6;border-color:#e2a93b;color:#8a5a00}
 
 #sysGate .stFixAlt{display:block;margin:8px auto 0;border:0;background:none;padding:0;font-size:12px;color:#6b5a2e;text-decoration:underline;cursor:pointer}
+
+/* Paused for a Chrome reading */
+#needBar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9000;width:min(880px,calc(100vw - 40px));display:flex;gap:18px;align-items:center;padding:16px 18px;border-radius:16px;background:#14151a;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12)}
+#needBar .nbText{flex:1;min-width:0;display:grid;gap:6px}
+#needBar b{font-size:15px}
+#needBar span{font-size:13px;color:#c9ccd6;line-height:1.45}
+#needBar code{display:block;font-size:12px;line-height:1.5;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.08);color:#fff;white-space:normal;word-break:break-word}
+#needBar small{font-size:12px;color:#9aa0ad}
+#needBar .nbBtns{display:grid;gap:8px;flex:none}
+#needBar button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+#needBar .nbCopy{background:#fff;color:#14151a}
+#needBar .nbSkip{background:transparent;color:#c9ccd6;border:1px solid rgba(255,255,255,.22)}

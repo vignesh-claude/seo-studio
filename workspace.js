@@ -1053,3 +1053,17 @@ fetch('/preflight').then(r=>r.json()).then(v=>{if((sessionStorage.getItem('sysSi
 
 async function claudeSignIn(b){b.disabled=true;const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'claudeLogin'})}).then(r=>r.json()).catch(()=>({error:'Could not open Terminal.'}))
  b.disabled=false;b.textContent=r.error?r.error:'Terminal opened. Sign in there, then press Check again'}
+
+// A step is paused for a Chrome reading: tell the person exactly what to do.
+const NEED_PROMPT='SEO Studio is waiting for a Chrome reading. In the seo-studio folder, run: python3 handoff.py   Then do what it prints, using the Claude in Chrome extension.'
+function needBanner(rows){
+ let el=document.getElementById('needBar');const p=rows.find(x=>x.job&&x.job.needs&&x.job.needs.kind&&!x.job.needs.skip)
+ if(!p){if(el)el.remove();return}
+ const n=p.job.needs,left=Math.max(0,Math.round(n.since+n.wait-Date.now()/1000)),what=n.kind==='aio'?'Google AI Overview, ChatGPT and Perplexity answers':'G2 and Capterra reviews'
+ if(!el){el=document.createElement('div');el.id='needBar';document.body.appendChild(el)}
+ if(el.dataset.k!==p.id+n.kind){el.dataset.k=p.id+n.kind
+  el.innerHTML='<div class="nbText"><b>Waiting for your Claude chat</b><span>This step reads the '+what+' in your Chrome. Paste this into the Claude Code chat that opened the studio:</span><code>'+NEED_PROMPT.replace(/</g,'&lt;')+'</code><small></small></div><div class="nbBtns"><button type="button" class="nbCopy">Copy prompt</button><button type="button" class="nbSkip">Skip this step</button></div>'
+  el.querySelector('.nbCopy').onclick=e=>{navigator.clipboard.writeText(NEED_PROMPT);e.target.textContent='Copied. Paste it in the chat'}
+  el.querySelector('.nbSkip').onclick=e=>{e.target.disabled=true;fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'evidence',id:p.id,kind:n.kind,skip:true})})}}
+ el.querySelector('small').textContent='If nothing is handed back, the studio carries on without it in '+Math.floor(left/60)+' min '+(left%60)+' s.'
+}

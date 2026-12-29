@@ -7,7 +7,7 @@ A local tool that takes a client from website to publish-ready page in three sta
 Open Claude Code and paste:
 
 ```
-Download https://github.com/vignesh-claude/seo-studio, read SETUP.md, start the tool and open it in my browser.
+Download https://github.com/vignesh-claude/seo-studio, read SETUP.md, start the tool and open it in my browser. Then keep `python3 handoff.py --wait` running in the background and do the Chrome readings it asks for.
 ```
 
 Claude Code downloads the folder, starts the server and opens http://127.0.0.1:18761.

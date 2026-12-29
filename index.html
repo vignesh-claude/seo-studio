@@ -14,6 +14,7 @@ async function sync(force=false){
  const finished=projects.filter(p=>p.id!==id&&p.job.stage&&!rows.find(x=>x.id===p.id)?.job.stage)
  projects=rows
  runningProjects()
+ if(window.needBanner)needBanner(rows)
  for(const old of finished){
  const updated=rows.find(x=>x.id===old.id)
  if(!updated)continue

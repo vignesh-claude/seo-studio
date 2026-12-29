@@ -36,6 +36,16 @@ The same checks run from Terminal with:
 
     python3 preflight.py
 
+## For the Claude Code chat that starts this tool
+
+Some steps in content writing need pages only a real browser shows: Google AI Overview, ChatGPT, Perplexity, G2 and Capterra. The studio pauses on those steps and waits for the Claude Code chat to read them with the Claude in Chrome extension. The studio cannot message the chat, so the chat has to watch for it:
+
+1. Right after starting the studio, run `python3 handoff.py --wait` in the background. It exits when the studio asks for a reading and prints exactly what to read and how to hand it back.
+2. Do the reading in the person's Chrome, then run the `submit` (or `skip`) command it printed.
+3. Start `python3 handoff.py --wait` in the background again for the next request.
+
+If no chat is watching, the studio shows a "Waiting for your Claude chat" bar with a prompt to paste into the chat and a Skip button. Without a reading it carries on by itself after a few minutes (AI answers: 7 min, reviews: 20 min).
+
 ## Google Ads
 
 Search volumes need five values: developer token, client ID, client secret, refresh token and customer ID. Each person uses their own; they are never included in the zip.
@@ -96,6 +106,7 @@ Zip the folder and leave these out. They hold keys, client data or local history
 | What you see | What to do |
 |---|---|
 | Claude Code check fails, even though your Claude chat works | The chat has its own sign-in. The tool uses the one saved for the `claude` command. Open Terminal, run `claude`, type `/login`, sign in, then press Check again. |
+| A content step sits on "Waiting for your Claude chat" | Press Copy prompt on the bar and paste it into your Claude Code chat, or press Skip this step. |
 | Chrome check fails | Open Chrome, make sure the Claude extension is installed and signed in, then press Check again. |
 | "No Claude Code chat has been active in the last hour" | Open Claude Code and say hello in any chat, then press Check again. The studio hands Chrome reading to a Claude Code chat when it builds a brief. |
 | Google Ads "not connected" | Use the Connect button, or fill `ads-config.json`. The studio still works without volumes. |

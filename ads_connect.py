@@ -27,6 +27,9 @@ def sources():
         except Exception:pass
     if A.CONF.exists():add('ads-config.json in the studio folder',lambda:json.loads(A.CONF.read_text()))
     add('GOOGLE_ADS settings on this Mac',A.from_env)
+    # The agency's shared values, handed out privately with the team zip (never in the public repo).
+    t=A.CONF.parent/'team-ads.json'
+    if t.exists():add('the team file that came with the tool',lambda:json.loads(t.read_text()))
     y=Path.home()/'google-ads.yaml'
     if y.exists():add('google-ads.yaml in your home folder',lambda:_yaml(y))
     # The file Google Cloud gives for an OAuth client, wherever people usually leave it (one folder deep at most).
