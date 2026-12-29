@@ -1244,6 +1244,11 @@ class Handler(BaseHTTPRequestHandler):
             try:msg=ads_connect.finish(HOST,(q.get('code') or [''])[0],(q.get('state') or [''])[0]) if q.get('code') else 'Sign-in was cancelled.'
             except Exception as e:msg='Could not connect: '+str(e)[:300]
             return self.send(('<body style="font:17px system-ui;background:#0d0d0d;color:#fff;display:grid;place-items:center;height:100vh;margin:0"><div style="text-align:center;max-width:520px"><h2>'+_h.escape(msg)+'</h2><p style="color:#b9b9b6">You can close this tab and go back to SEO Studio.</p></div></body>').encode())
+        if self.path.startswith('/claude/status'):
+            # Cheap check (no tokens used) the page polls while the person signs in to Claude Code.
+            try:r=subprocess.run(['claude','auth','status'],capture_output=True,text=True,timeout=20);ok=bool(json.loads(r.stdout or '{}').get('loggedIn'))
+            except Exception:ok=False
+            return self.send({'signedIn':ok})
         if self.path.startswith('/preflight'):
             import preflight;res=preflight.run(deep=True if 'deep=1' in self.path else 'claude' if 'deep=claude' in self.path else 'ads' if 'deep=ads' in self.path else False)
             for r in res['rows']:

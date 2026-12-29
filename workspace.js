@@ -1052,7 +1052,11 @@ function sysEnter(){sessionStorage.setItem('sysOk','1');const l=document.createE
 fetch('/preflight').then(r=>r.json()).then(v=>{if((sessionStorage.getItem('sysSim')==='noads'))v.passed=false;if(v.skip||sessionStorage.getItem('sysOk')||/[?&]demo/.test(location.search))return;sysHero(!!v.passed)}).catch(()=>{})
 
 async function claudeSignIn(b){b.disabled=true;const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'claudeLogin'})}).then(r=>r.json()).catch(()=>({error:'Could not open Terminal.'}))
- b.disabled=false;b.textContent=r.error?r.error:'Terminal opened. Sign in there, then press Check again'}
+ if(r.error){b.disabled=false;b.textContent=r.error;return}
+ b.textContent='Waiting for you to finish signing in…';const g=document.getElementById('sysGate');clearInterval(window._clT);let n=0
+ window._clT=setInterval(async()=>{n++;const s=await fetch('/claude/status').then(r=>r.json()).catch(()=>null)
+  if(s&&s.signedIn){clearInterval(window._clT);if(document.getElementById('sysGate')){g._st={};sysGate(1)}}
+  else if(n>100){clearInterval(window._clT);b.disabled=false;b.textContent='Sign in to Claude Code ↗'}},3000)}
 
 // A step is paused for a Chrome reading: tell the person exactly what to do.
 const NEED_PROMPT='SEO Studio is waiting for a Chrome reading. In the seo-studio folder, run: python3 handoff.py   Then do what it prints, using the Claude in Chrome extension.'
