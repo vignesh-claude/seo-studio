@@ -26,7 +26,7 @@ Then open http://127.0.0.1:18761. On a Mac you can also double-click `Open SEO S
 
 | Needed | Why |
 |---|---|
-| macOS with Python 3.10 or newer | Runs the studio. No extra libraries. |
+| macOS with Python 3.9 or newer | Runs the studio. No extra libraries. The Python that comes with macOS is enough; do not install another. |
 | Claude Code, signed in | All research and writing runs on your own Claude account. |
 | Chrome with the Claude in Chrome extension | Reads Google AI answers, ChatGPT, Perplexity, G2 and Capterra for briefs. |
 | Google Ads API access (optional) | Search volumes and the traffic projection. Everything else works without it. |

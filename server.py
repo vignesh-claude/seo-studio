@@ -1,7 +1,7 @@
 import research
 import writer_method
 import comparison
-import json, os, threading, subprocess, shutil, time, uuid, re, csv, io, tempfile
+import sys, json, os, threading, subprocess, shutil, time, uuid, re, csv, io, tempfile
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
@@ -1358,7 +1358,14 @@ class Handler(BaseHTTPRequestHandler):
                 from onboarding import extract
                 return self.send(extract(payload['name'],payload['content']))
             if payload['op']=='word':
-                from word import build
+                try:from word import build
+                except ModuleNotFoundError:
+                    # Word export is the one part that needs a library (python-docx). Fetch it once, on first use.
+                    import importlib;r=subprocess.run([sys.executable,'-m','pip','install','--user','--quiet','python-docx'],capture_output=True,text=True,timeout=180);importlib.invalidate_caches()
+                    try:
+                        import site;sys.path.append(site.getusersitepackages())
+                        from word import build
+                    except ModuleNotFoundError:return self.send({'error':'Word export needs one small library. Open Terminal and run: python3 -m pip install --user python-docx  Then export again.'},500)
                 data=build(payload['rich'])
                 self.send_response(200);self.send_header('Content-Type','application/vnd.openxmlformats-officedocument.wordprocessingml.document')
                 self.send_header('Content-Length',str(len(data)));self.end_headers();self.wfile.write(data);return

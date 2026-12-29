@@ -13,7 +13,7 @@ def row(key,name,state,detail,fix='',need='required'):return dict(key=key,name=n
 def run(deep=False):
     out=[]
     v=sys.version_info
-    out.append(row('python','Python 3.10 or newer','ok' if v>=(3,10) else 'fail',f'Python {v.major}.{v.minor}.{v.micro}','Install Python 3.10+ from python.org.'))
+    out.append(row('python','Python 3.9 or newer','ok' if v>=(3,9) else 'fail',f'Python {v.major}.{v.minor}.{v.micro}','Install Python from python.org.'))
     writable=True
     try:
         for d in ('clients','research'):

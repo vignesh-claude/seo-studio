@@ -718,7 +718,7 @@ function editor(){
  if(demo){mockDraft.rich=rich;mockDraft.body=body;return notify('Saved in this preview only')}
  try{
  let response=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'save',id,draft:d.id,body,rich,metadata})})
- if(!response.ok)throw Error()
+ if(!response.ok)throw Error((await response.json().catch(()=>({}))).error||'')
  Object.assign(d,metadata);localStorage.removeItem(metaKey);d.body=body;d.rich=rich;let stored=projects.find(x=>x.id===c.id)?.drafts.find(v=>v.id===d.id);if(stored){Object.assign(stored,metadata);stored.body=body;stored.rich=rich}
  if(ed===active&&JSON.stringify(ed.getJSON())===JSON.stringify(rich)){localStorage.removeItem(key);localStorage.removeItem(rkey);$('saved').textContent='Saved'}
  notify('Saved locally')
@@ -733,7 +733,7 @@ function editor(){
  let response=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'word',rich:tree})})
  if(!response.ok)throw Error()
  let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(await response.blob());a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
- }catch{notify('Export failed. Check the connection and retry.')}
+ }catch(err){notify((err&&err.message)||'Export failed. Check the connection and retry.')}
  })
  refresh()
 }

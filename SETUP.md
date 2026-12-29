@@ -6,7 +6,7 @@ SEO Studio runs on your own Mac, in your browser, on your own Claude account. No
 
 | # | Needed | Why | How to get it |
 |---|---|---|---|
-| 1 | Python 3.10 or newer | Runs the studio. No extra libraries. | python.org |
+| 1 | Python 3.9 or newer | Runs the studio. No extra libraries. The Python that comes with macOS is enough; nothing to install. | Already on the Mac |
 | 2 | Claude Code, signed in | All research and writing runs through the `claude` command on your account. | Install Claude Code, run `claude` once in Terminal, sign in. |
 | 3 | Claude in Chrome extension, connected to Claude Code | Reads Google AI Overview, ChatGPT, Perplexity, G2 and Capterra. | Install the extension, then in Claude Code ask "open google.com in Chrome". |
 | 4 | Signed in to ChatGPT and Perplexity in that Chrome | Their answers are read from your own account. | Sign in once in Chrome. |
