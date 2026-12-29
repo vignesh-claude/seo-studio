@@ -967,7 +967,7 @@ function sysGate(deep){let g=document.getElementById('sysGate');if(!g){g=documen
   const ord=['mac','claude','chrome','ads'];let hand='';const tiles=groups.map(([k,name,why,keys])=>{const rows=keys.map(x=>by[x]).filter(Boolean);let st=busy===k?'wait':'idle',note=''
    if(v){const bad=rows.find(r=>r.state==='fail'),unk=rows.find(r=>r.state==='unknown'),man=rows.filter(r=>r.state==='manual')
     if(bad&&bad.need!=='required'){st='opt';note='<p class="stFix"><b>'+e(bad.detail)+'</b>'+(k==='ads'?'':e(bad.fix))+'</p><p class="stLose">Without it: '+(k==='ads'?'no search volumes or traffic projection. ':'briefs cannot read AI answers or reviews. ')+(k==='ads'?'Everything else works.':'Brand onboarding and keyword research still work.')+'</p>'+(k==='ads'?(bad.signin?'<button type="button" class="stFixBtn" onclick="adsSignIn(this)">Sign in with Google ↗</button><button type="button" class="stFixAlt" onclick="adsSetup()">Other ways to connect</button>':'<button type="button" class="stFixBtn" onclick="adsSetup()">Connect Google Ads →</button>'):'')}
-    else if(bad){st='fix';note='<p class="stFix"><b>'+e(bad.detail)+'</b>'+e(bad.fix)+'</p>'}
+    else if(bad){st='fix';note='<p class="stFix"><b>'+e(bad.detail)+'</b>'+e(bad.fix)+'</p>'+(bad.login?'<button type="button" class="stFixBtn" onclick="claudeSignIn(this)">Sign in to Claude Code ↗</button>':'')}
     else if(unk){st=busy===k?'wait':'idle'}
     else if(man.length){st=man.every(r=>done(r.key))?'ok':'hand';note='<div class="stHand">'+man.map(r=>'<label><input type="checkbox" data-hand="'+r.key+'" '+(done(r.key)?'checked':'')+'><span title="'+e(r.fix)+'"><b>'+e(r.name)+'</b></span></label>').join('')+'</div>'}
     else{st='ok';note='<p class="stOk">'+e(rows.map(r=>r.detail).filter(Boolean).slice(-1)[0]||'').replace(/\s*\((GOOGLE_ADS_\* keys|ads-config\.json)\)/,'')+'</p>'
@@ -1050,3 +1050,6 @@ function sysHero(passed){const h=document.createElement('div');h.id='stHero'
 function sysEnter(){sessionStorage.setItem('sysOk','1');const l=document.createElement('div');l.id='stLaunch';l.innerHTML='<div class="stTrail"></div><div class="stRing"></div><div class="stRocket">'+stRk(96)+'</div><b>Entering the studio</b>';document.body.appendChild(l)
  setTimeout(()=>{['sysGate','stHero'].forEach(k=>{const x=document.getElementById(k);if(x)x.remove()});l.classList.add('lift')},1250);setTimeout(()=>l.remove(),2000)}
 fetch('/preflight').then(r=>r.json()).then(v=>{if((sessionStorage.getItem('sysSim')==='noads'))v.passed=false;if(v.skip||sessionStorage.getItem('sysOk')||/[?&]demo/.test(location.search))return;sysHero(!!v.passed)}).catch(()=>{})
+
+async function claudeSignIn(b){b.disabled=true;const r=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'claudeLogin'})}).then(r=>r.json()).catch(()=>({error:'Could not open Terminal.'}))
+ b.disabled=false;b.textContent=r.error?r.error:'Terminal opened. Sign in there, then press Check again'}

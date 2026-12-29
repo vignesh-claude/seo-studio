@@ -1318,6 +1318,11 @@ class Handler(BaseHTTPRequestHandler):
             if payload['op']=='brandLogo':
                 from brand_logo import lookup
                 return self.send(lookup(read(payload['id'])['domain']))
+            if payload['op']=='claudeLogin':
+                # Opens Terminal on Claude Code's own sign-in; the person signs in there.
+                f=claude_env.login_script()
+                if not f:return self.send({'error':'Claude Code was not found on this Mac.'})
+                subprocess.run(['open','-a','Terminal',str(f)],timeout=20);return self.send({'opened':True})
             if payload['op']=='chooseFolder':
                 # The Mac's own folder chooser, so the person picks a folder instead of typing a path.
                 r=subprocess.run(['osascript','-e','POSIX path of (choose folder with prompt "Choose where SEO Studio saves projects")'],capture_output=True,text=True,timeout=300)

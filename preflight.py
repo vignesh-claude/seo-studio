@@ -24,12 +24,12 @@ def run(deep=False):
         import socket;socket.create_connection(('www.google.com',443),timeout=8).close();net=True
     except Exception:net=False
     out.append(row('internet','Internet connection','ok' if net else 'fail','Reached google.com' if net else 'Could not reach google.com','Check the network or VPN.'))
-    cli=shutil.which('claude')
-    if not cli:out.append(row('claude','Claude Code installed','fail','The "claude" command was not found','Install Claude Code, then run "claude" once in Terminal and sign in.'))
+    import claude_env;where=claude_env.locate();cli=shutil.which('claude')
+    if not cli:out.append(row('claude','Claude Code installed','fail','Claude Code was not found on this Mac','Install the Claude desktop app (or Claude Code from claude.com/claude-code), open it once, then press Check again.'))
     else:
         try:ver=subprocess.run([cli,'--version'],capture_output=True,text=True,timeout=15).stdout.strip().splitlines()[0]
         except Exception:ver='version unknown'
-        out.append(row('claude','Claude Code installed','ok',ver))
+        out.append(row('claude','Claude Code installed','ok',ver+(' (the copy inside the Claude app)' if where=='app' else '')))
         if deep in (True,'claude'):
             try:
                 import claude_env
@@ -45,12 +45,12 @@ def run(deep=False):
                     claude_env.use_chat();good,why2=ask();how='sign-in from the Claude chat'
                     if good:claude_env.remember('chat')
                     else:claude_env.use_saved()
-                low=why.lower();fix='Open Terminal, run "claude", type /login and sign in with an account that has Claude Code access. Then press Check again.'
+                login=False;low=why.lower();fix='Press the button, sign in in the Terminal window that opens, then press Check again. Or open Terminal yourself, run "claude", type /login and sign in with an account that has Claude Code access. Then press Check again.'
                 if good:detail='Claude answered ('+how+')'
-                elif any(w in low for w in('401','authenticat','token','login','log in','sign in','credential','api key')):detail='Claude Code is not signed in on this Mac. The chat you are using has its own sign-in; the tool needs the one saved for the "claude" command.'
+                elif any(w in low for w in('401','authenticat','token','login','log in','sign in','credential','api key')):detail='One sign-in needed. Your Claude chat is signed in, but programs it starts cannot use that sign-in, so the tool needs its own.';login=True
                 elif any(w in low for w in('limit','quota','credit','billing','429')):detail='Claude Code is signed in, but the account has hit its usage limit.';fix='Wait for the limit to reset or switch to an account with usage left, then press Check again.'
                 else:detail=why[:160]
-                out.append(row('claude_login','Claude account signed in and answering','ok' if good else 'fail',detail,fix))
+                out.append(row('claude_login','Claude account signed in and answering','ok' if good else 'fail',detail,fix));out[-1]['login']=login
             except Exception as e:out.append(row('claude_login','Claude account signed in and answering','fail',str(e)[:160],'Open Terminal, run "claude" and sign in. Then press Check again.'))
         else:out.append(row('claude_login','Claude account signed in and answering','unknown','Not tested yet','Press "Run full check".'))
     try:
