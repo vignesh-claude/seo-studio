@@ -696,7 +696,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 function projectStart(){
  const suggestions=(name,values)=>'<datalist id="'+name+'">'+values.map(v=>'<option value="'+esc(v)+'"></option>').join('')+'</datalist>'
- const markets='AE AR AT AU BD BE BR CA CH CL CN CO CZ DE DK EG ES FI FR GB HK ID IE IL IN IT JP KE KR LK MX MY NG NL NO NZ PE PH PK PL PT QA RO SA SE SG TH TR TW UA US VN ZA'.split(' ')
+ // Only the markets the team writes for most are suggested, most used first; any other country can still be typed.
+ const markets='IN US GB AE AU CA SG SA DE'.split(' ')
  const languages='ar bn de en es fi fr gu hi id it ja kn ko ml mr ms nl pl pt ru sv ta te th tr ur vi zh'.split(' ')
  const display=(codes,type)=>typeof Intl.DisplayNames==='function'?codes.map((x,i,a)=>new Intl.DisplayNames('en',{type}).of(x)).sort():[]
  const flow=[
@@ -712,7 +713,7 @@ function projectStart(){
  <div class="launchPair">
  <label>Target country<div class="launchInput">${icon('Search',16)}<input required name="market" list="markets" placeholder="Search countries" autocomplete="off"></div></label>
  <label>Language<div class="launchInput">${icon('AlignLeft',16)}<input required name="language" list="languages" value="English" autocomplete="off"></div></label></div>
- ${suggestions('markets',display(markets,'region'))}${suggestions('languages',display(languages,'language'))}
+ ${suggestions('markets',typeof Intl.DisplayNames==='function'?markets.map(x=>new Intl.DisplayNames('en',{type:'region'}).of(x)):[])}${suggestions('languages',display(languages,'language'))}
  <div class="onboard"><label for="sheetUrl">Onboarding sheet <span>Optional</span></label>
  <div class="launchInput">${icon('FileText',16)}<input type="text" id="sheetUrl" inputmode="url" placeholder="Paste a Google Sheet or Google Doc link" autocomplete="off" aria-describedby="sheetStatus" ${demo?'disabled':''}></div>
  <small id="sheetStatus" role="status"></small></div>
