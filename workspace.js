@@ -188,6 +188,23 @@ function outlineChecks(j,step){
  row(end?'run':'wait','Brands picked and outline built','Recommended outline',end?'Saving':'Waiting')+'</ol></div>'
 }
 // What the research is doing right now, in plain words, with the last few steps under it: the same idea as a status
+// The search a competitor page is aiming at, worked out from its address text: "25 best b2b paid search agencies that…"
+// reads as "best b2b paid search agencies", "… compared 6sense vs demandbase and when to use each" as "6sense vs demandbase".
+// Display only; the full address text stays in the link's tooltip. Falls back to the text itself when too little is left.
+function cmKeyword(kind,text){
+ let s=' '+String(text).toLowerCase().replace(/\b(?:19|20)\d\d\b/g,' ').replace(/\s+/g,' ').trim()+' '
+ s=s.replace(/^ (?:blog|blogs|resources?|guides?|articles?|insights?|learn|posts?|news) /,' ')
+ s=s.replace(/^ (?:the |a |an )?(?:\w+ )?guide to /,' ')
+ s=s.replace(/^ (?:the )?(?:top |best )?\d+ (?:top |best )?/,' best ').replace(/^ (?:the )?top /,' best ')
+ if(kind==='vs'){
+  s=s.replace(/^.* compared (?=.* vs )/,' ')
+  s=s.replace(/ (?:and when|comparison|compared|\d+ (?:key )?differences?|differences?|know the|which is|which one|whats|what is|explained|a \w+ \w+ blueprint|every \w+|b2b guide|guide) .*$/,' ')
+ }else{
+  s=s.replace(/ (?:that|which|built for|for powering|turning|driving|powering|you need|you should|to (?:try|use|consider|know|watch|hire)|how to|and how|every \w+|compared|reviewed|ranked) .*$/,' ')
+ }
+ s=s.trim().replace(/(?: (?:in|for|to|and|of|the|a|with|vs))+$/,'').replace(/^best best /,'best ')
+ return s.split(' ').length>=2?s:String(text)
+}
 // line in a chat. A web address reads as "Reading example.com sitemap", anything else as a search.
 function nowLine(j,entries,fallback){
  const say=(q,ok)=>{const m=String(q).match(/^(?:https?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)(\/\S*)?$/i)
@@ -589,7 +606,7 @@ function brandWorkspace(b,editable,groups,labels,selected){
  <div class="identity"><div class="k">Brand onboarding</div><h1>${esc(b.company)}</h1>
  <div class="brandByline"><a href="https://${esc(c.domain)}" target="_blank" rel="noreferrer">${esc(domain)} ↗</a><span>${icon('Globe',14)} ${esc(c.market)} · ${esc(c.language)}</span>${b.offering_type?'<span class="heroTag">'+esc({services:'Services company',products:'Product company',hybrid:'Services + products'}[b.offering_type]||b.offering_type)+'</span>':''}</div>
  <div class="heroStats">${[['products',b.offering_type&&b.offering_type!=='products'?'Offerings':'Products'],['competitors','Competitors'],['industries','Industries'],['company_types','Company types']].map(([k,l])=>'<div><b>'+((b[k]||[]).length)+'</b><small>'+l+'</small></div>').join('')}</div></div>
- ${!editable&&c.plan?'<button class="primary" onclick="go(names[1])">View BOFU keywords '+icon('ArrowRight')+'</button>':''}</div>
+ ${!editable&&c.plan?'<button class="primary" onclick="go(names[1])">View keyword plan '+icon('ArrowRight')+'</button>':''}</div>
  <section class="brandSummary"><div class="sumCard"><div class="eyebrow">${icon('Building2',14)} Company overview</div><p id="companyBody">${esc(short)}</p>${short!==b.description?'<button id="fullCompany" aria-expanded="false">Read full overview</button>':''}</div>
  <div class="sumCard"><div class="eyebrow">${icon('Layers',14)} Primary category</div>${(()=>{const parts=(b.category||'').split(/,\s*/).map(v=>v.trim().replace(/^and\s+/i,'')).filter(Boolean);return parts.length>1&&parts.length<=8&&!/[()]/.test(b.category)?'<div class="chips">'+parts.map(v=>'<span>'+esc(v)+'</span>').join('')+'</div>':'<p>'+esc(b.category||'Unconfirmed')+'</p>'})()}</div>
  <div class="sumCard"><div class="eyebrow">${icon('Table',14)} Business model</div>${b.offering_type?'<span class="modelTag">'+esc({services:'Services company',products:'Product company',hybrid:'Services + products'}[b.offering_type]||b.offering_type)+'</span>':''}<p>${esc(b.business_model||'Not captured for this older project. Re-run brand research to add it.')}</p></div></section>
@@ -1021,10 +1038,10 @@ function competitorView(){
  if(!m||!(m.competitors||[]).length){$('panel').innerHTML=head+'<section class="cmCard"><h2>No competitor sitemaps yet</h2><p class="cmNote">Competitor sitemaps are read when keyword research runs. This plan was made before that, so read them now.</p><button class="primary cmRead" id="cmRead">Read competitor sitemaps</button></section>';$('cmRead').onclick=async e=>{e.target.disabled=true;e.target.textContent='Reading sitemaps… about a minute';try{await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'competitorMap',id:c.id})});location.reload()}catch(_){e.target.disabled=false;e.target.textContent='Read competitor sitemaps'}};return}
  const max=Math.max(1,...m.competitors.flatMap(x=>cols.map(([k])=>x.counts[k]||0)))
  const cell=n=>'<td class="'+(n?'':'nil')+'"><span style="--w:'+Math.round(n/max*100)+'%">'+(n||'–')+'</span></td>'
- const rows=m.competitors.map((x,i)=>'<tr class="cmRow" data-i="'+i+'"><th><b>'+esc(x.name)+'</b><small>'+esc(x.domain)+(x.error?' · '+esc(x.error):' · '+x.relevant+' buyer pages of '+x.total.toLocaleString())+'</small></th>'+cols.map(([k])=>cell(x.counts[k]||0)).join('')+'</tr><tr class="cmMore" hidden><td colspan="'+(cols.length+1)+'">'+(cols.filter(([k])=>(x.pages[k]||[]).length).map(([k,l])=>'<div><em>'+l+'</em>'+x.pages[k].map(([t,u])=>'<a href="https://'+esc(x.domain+u)+'" target="_blank" rel="noreferrer">'+esc(t)+'</a>').join('')+'</div>').join('')||'<div>No buyer pages found in this sitemap.</div>')+'</td></tr>').join('')
+ const rows=m.competitors.map((x,i)=>'<tr class="cmRow" data-i="'+i+'"><th><i class="cmAv hue'+(i%5)+'" aria-hidden="true">'+esc((Array.from(String(x.name).trim())[0]||'•').toUpperCase())+'</i><b>'+esc(x.name)+'</b><small>'+esc(x.domain)+(x.error?' · '+esc(x.error):' · '+x.relevant+' buyer pages of '+x.total.toLocaleString())+'</small></th>'+cols.map(([k])=>cell(x.counts[k]||0)).join('')+'</tr><tr class="cmMore" hidden><td colspan="'+(cols.length+1)+'">'+(cols.filter(([k])=>(x.pages[k]||[]).length).map(([k,l])=>'<div><em>'+l+'<span>'+new Set(x.pages[k].map(([t])=>cmKeyword(k,t))).size+'</span></em>'+(seen=>x.pages[k].map(([t,u])=>{const q=cmKeyword(k,t);if(seen.has(q))return '';seen.add(q);return '<a href="https://'+esc(x.domain+u)+'" target="_blank" rel="noreferrer" title="'+esc(t)+'">'+esc(q)+'</a>'}).join(''))(new Set())+'</div>').join('')||'<div>No buyer pages found in this sitemap.</div>')+'</td></tr>').join('')
  const shared=(m.shared||[]).filter(s=>s.type!=='product'),gaps=shared.filter(s=>!inPlan(s.topic))
  $('panel').innerHTML=head+
- '<section class="cmCard"><div class="cmTop"><h2>Buyer pages by competitor</h2><p class="cmNote">Counts of pages in each competitor’s sitemap that relate to '+esc(c.brand?.company||c.domain)+'’s category. Click a row to see the pages.</p></div><div class="cmScroll"><table class="cmTable"><thead><tr><th>Competitor</th>'+cols.map(([,l])=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody><tr class="cmMine"><th><b>Your keyword plan</b><small>'+pages.length+' planned pages</small></th>'+cols.map(([k])=>'<td class="'+(mine[k]?'':'nil')+'"><span>'+(k==='product'?'–':mine[k]||'–')+'</span></td>').join('')+'</tr>'+rows+'</tbody></table></div></section>'+
+ '<section class="cmCard"><div class="cmTop"><h2>Buyer pages by competitor</h2><p class="cmNote">Counts of pages in each competitor’s sitemap that relate to '+esc(c.brand?.company||c.domain)+'’s category. Click a row to see the pages.</p></div><div class="cmScroll"><table class="cmTable"><thead><tr><th>Competitor</th>'+cols.map(([,l])=>'<th>'+l+'</th>').join('')+'</tr></thead><tbody><tr class="cmMine"><th><i class="cmAv you" aria-hidden="true">★</i><b>Your keyword plan</b><small>'+pages.length+' planned pages</small></th>'+cols.map(([k])=>'<td class="'+(mine[k]?'':'nil')+'"><span>'+(k==='product'?'–':mine[k]||'–')+'</span></td>').join('')+'</tr>'+rows+'</tbody></table></div></section>'+
  '<section class="cmCard"><div class="cmTop"><h2>Topics more than one competitor covers</h2><p class="cmNote">'+shared.length+' shared topics · '+gaps.length+' not in your plan yet. These were given to the keyword research as evidence.</p></div>'+(shared.length?'<div class="cmList">'+shared.map(s=>'<div class="cmItem '+(inPlan(s.topic)?'in':'out')+'"><em>'+esc(s.type)+'</em><b>'+esc(s.topic)+'</b><small title="'+esc(s.competitors.join(', '))+'">'+s.competitors.length+' competitors</small><i>'+(inPlan(s.topic)?'In your plan':'Not in plan')+'</i></div>').join('')+'</div>':'<p class="cmNote">No topic is shared by two or more competitors.</p>')+'</section>'
  document.querySelectorAll('.cmRow').forEach(r=>r.onclick=()=>{const n=r.nextElementSibling;n.hidden=!n.hidden;r.classList.toggle('open',!n.hidden)})
 }
