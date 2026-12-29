@@ -187,6 +187,19 @@ function outlineChecks(j,step){
  row(end?'done':urls>=3?'run':'wait','Buyer questions and search intent','From results and AI answers',end?'Done':urls>=3?'Working':'Waiting')+
  row(end?'run':'wait','Brands picked and outline built','Recommended outline',end?'Saving':'Waiting')+'</ol></div>'
 }
+// What the research is doing right now, in plain words, with the last few steps under it: the same idea as a status
+// line in a chat. A web address reads as "Reading example.com sitemap", anything else as a search.
+function nowLine(j,entries,fallback){
+ const say=(q,ok)=>{const m=String(q).match(/^(?:https?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)(\/\S*)?$/i)
+  if(m)return (ok?'Read ':'Reading ')+m[1].replace(/^www\./,'')+(/sitemap/i.test(m[2]||'')?' sitemap':m[2]&&m[2]!=='/'?' page':'')
+  return (ok?'Searched ':'Searching ')+'\u201c'+q+'\u201d'}
+ const open=entries.filter(([,ok])=>!ok),cur=open.length?say(open.at(-1)[0],false):(j.detail||fallback||'Working')
+ const key=j.stage+'|'+cur
+ if(window._nowKey!==key){window._nowKey=key;window._nowAt=Date.now()/1000}
+ const past=entries.filter(([,ok])=>ok).slice(-4).reverse()
+ return '<div class="nowLine" aria-live="polite"><span class="loader mini"></span><b>'+esc(cur)+'</b><time data-start="'+window._nowAt+'">'+duration(Date.now()/1000-window._nowAt)+'</time></div>'+
+  (past.length?'<ol class="nowPast">'+past.map(([q])=>'<li>'+icon('Check',13)+'<span>'+esc(say(q,true))+'</span></li>').join('')+'</ol>':'')
+}
 function livePanel(x,groups){
  const j=x.job,entries=Object.entries(j.searches||{}),done=entries.filter(([,ok])=>ok).length
  const stage=j.stage,deep=/each product|brands|Checked|finalising/.test(j.detail||'')
@@ -203,7 +216,7 @@ function livePanel(x,groups){
  return '<div class="runhero"><div class="runline"><span class="air rocketPad"><svg class="rocket" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path class="flame" d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path class="body" d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path class="fin" d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path class="fin" d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></span><div><div class="k">'+esc(stages[stage])+' in progress</div><h2>'+esc(title)+'</h2></div><time data-start="'+j.start+'" data-est="'+estFor(stage,x)+'">'+etaText(j.start,estFor(stage,x))+'</time><button type="button" class="stopJob" onclick="stopJob(\''+x.id+'\')">Stop</button></div><p role="status">'+esc(desc)+'</p><div class="runsteps">'+phases.map((label,i)=>'<div class="'+(i<step?'finished':i===step?'moving':'waiting')+'"><i></i>'+(i<step?'<span class="ok">✓</span> ':i===step?'<span class="loader mini"></span> ':('0'+(i+1)+' &nbsp;'))+label+'<small>'+esc(stepNote(j,stage,i,step,entries.length,done))+'</small></div>').join('')+'</div></div>'+
  (stage==='brief'&&j.kind==='discovery'?outlineChecks(j,step):'')+
  '<div class="feed"><div class="feedtitle"><b>'+(stage==='brief'&&j.kind==='discovery'?'Sources opened':'Research activity')+'</b><small>'+done+' of '+entries.length+' checks done'+(entries.length&&done===entries.length?' · '+esc(((phases||[])[2]||'saving').toLowerCase())+' next':'')+'</small></div>'+
- (entries.length?'<div class="lastCheck">'+icon('Globe',16)+'<div><small>Most recent check</small>'+esc(entries.at(-1)[0])+'</div></div>':'<div class="lastCheck"><span class="loader"></span>Waiting for the first source check…</div>')+
+ nowLine(j,entries,desc)+(entries.length?'':'<div class="lastCheck" hidden><span class="loader"></span>Waiting for the first source check…</div>')+
  '<div class="topics">'+groups+'</div><p class="hint">You can switch projects while Claude works. Keep this Mac awake.</p></div>'
 }
 // Live run view: shown on the Content brief screen while the outline research runs, and on the Content draft screen
