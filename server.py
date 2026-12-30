@@ -130,7 +130,7 @@ def count_words(url):
     total+=sum(n for n in (words(t) for t in re.findall(r'(?is)<li\b[^>]*>(.*?)</li>',re.sub(r'(?is)<p\b[^>]*>.*?</p>',' ',body))) if n>=8)
     return total
 def page_words(urls):
-    # The target is the length of the best-ranked page that could be measured, not an average. urls come in ranking order.
+    # The target is the shortest of the three best-ranked pages that could be measured: a length that ranks, without copying an outlier. urls come in ranking order.
     from concurrent.futures import ThreadPoolExecutor
     def one(u):
         try:return count_words(u)
@@ -138,7 +138,8 @@ def page_words(urls):
     with ThreadPoolExecutor(max_workers=6) as pool:counts=list(pool.map(one,urls))
     rows=[dict(rank=n+1,site=re.sub(r'^www\.','',urlsplit(u).hostname or '')[:60],words=c) for n,(u,c) in enumerate(zip(urls,counts)) if 300<=c<=8000][:5]
     if not rows:return dict(words=0,words_low=0,words_high=0,words_pages=0,words_top=[])
-    return dict(words=min(8000,max(500,round(rows[0]['words']/100)*100)),words_low=min(r['words'] for r in rows),words_high=max(r['words'] for r in rows),words_pages=len(rows),words_top=rows)
+    pick=min(rows[:3],key=lambda r:r['words'])
+    return dict(words_pick=pick['rank'],words=min(4000,max(500,round(pick['words']/100)*100)),words_low=min(r['words'] for r in rows),words_high=max(r['words'] for r in rows),words_pages=len(rows),words_top=rows)
 def find_entities(q,market,lang):
     cmd=['claude','-p','--model',os.environ.get('STUDIO_FAST_MODEL','claude-haiku-5-5'),'--output-format','json','--tools','WebSearch,WebFetch','--allowedTools','WebSearch,WebFetch','--strict-mcp-config','--no-session-persistence','--setting-sources','','--system-prompt',ENTITIES,'--json-schema',json.dumps(schema(entities=[str],pages=[str]))]
     out=subprocess.run(cmd,input=json.dumps(dict(keyword=q,country=market,language=lang)),capture_output=True,text=True,timeout=240)
@@ -1036,7 +1037,7 @@ def public(c):
     c['usage']={d.get('target',''):usage_for(c['id'],d.get('target','')) for d in c.get('drafts',[]) if d.get('target')}
     waiting=c.pop('_awaiting',None)
     if waiting and saved and not c['job']:
-        c['pendingOutline']={k:saved.get(k) for k in ('target','format','outline','shortlist','criteria','selectionBasis','aiOverview','aiSources','decisionQuestion','rankers','mentions','outlineBasis','faq','targetWords','intent')}
+        c['pendingOutline']={k:saved.get(k) for k in ('target','format','outline','shortlist','criteria','selectionBasis','aiOverview','aiSources','decisionQuestion','rankers','mentions','outlineBasis','faq','targetWords','intent','keywords')}
         c['pendingOutline']['results']=len(saved.get('results') or [])
         pending=None
     if pending and not c['job']:

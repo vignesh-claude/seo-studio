@@ -2305,3 +2305,32 @@ main>nav{position:sticky;top:0;z-index:30}
 .rcGrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:1250px){.rcGrid.three{grid-template-columns:1fr}}
 .rcGrid:not(.three)>.rc:last-child:nth-child(odd){grid-column:1/-1}
 .optStack{display:grid;gap:16px}.optStack .kwCountry{max-width:360px}
+.rcWords input{width:84px!important;height:36px!important;font-size:15px!important;padding:0 8px!important;border-radius:10px!important}.rcWords span{font-size:12.5px}
+
+/* ---- Content brief and outline: same depth and card style as the requirements screen ---- */
+.apv .apvCard{border:1px solid #ffffffb8!important;border-radius:20px!important;background:linear-gradient(180deg,#fff,#fbfaf7)!important;box-shadow:0 1px 0 #fff inset,0 1px 2px #1d1d2014,0 10px 22px -12px #1d1d2026,0 26px 44px -30px #1d1d2030!important;padding:22px 24px!important;transition:box-shadow .25s,transform .25s}
+.apv .apvCard:hover{box-shadow:0 1px 0 #fff inset,0 2px 4px #1d1d2014,0 16px 30px -14px #1d1d2033,0 34px 54px -32px #1d1d2038!important}
+.apv .apvCardHead{padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #efece4}.apv .apvCardHead h3{font-size:16px;font-weight:680;letter-spacing:-.01em}.apv .apvCardHead span{font-size:12px;color:#8b8d93}
+/* step pills */
+.apv .apSteps{gap:10px}.apv .apSteps button{border-radius:999px!important;border:1px solid #e7e4dc!important;background:linear-gradient(180deg,#fff,#f7f5f0)!important;box-shadow:0 1px 2px #1d1d2012,0 6px 14px -10px #1d1d2030;padding:8px 16px 8px 8px!important;transition:transform .2s,box-shadow .2s}
+.apv .apSteps button.on{border-color:transparent!important;background:linear-gradient(180deg,#26262b,#111114)!important;color:#fff!important;box-shadow:0 1px 0 #ffffff26 inset,0 10px 20px -10px #111114a6}
+.apv .apSteps button.on i{background:linear-gradient(135deg,#e8303a,#ec4899)!important;color:#fff!important}.apv .apSteps button:hover{transform:translateY(-1px)}
+/* requirement rows as soft tiles */
+.apv .apReq{display:grid;gap:8px}.apv .apReq>div{border:0!important;padding:10px 12px!important;border-radius:12px;background:#f6f4ee;transition:background .2s}.apv .apReq>div:hover{background:#f0ede5}
+.apv .apReq dt{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8b8d93;margin-bottom:3px}.apv .apReq dd{margin:0;font-size:13.5px;line-height:1.5;color:#19191c}
+/* research steps */
+.apv .rsSteps>li{padding:16px 0!important}.apv .rsSteps>li>span{background:linear-gradient(135deg,#e8303a,#ec4899)!important;color:#fff!important;box-shadow:0 6px 12px -6px #e8303a99;font-weight:700}
+.apv .rsSteps>li>div>b{font-size:15px;letter-spacing:-.005em}
+.apv .rsAngle{border-radius:14px!important;border:1px solid #efece4;background:#faf9f5!important;padding:12px 14px!important;box-shadow:0 1px 2px #1d1d200d}
+.apv .rsAngle.gap{border-color:#f3dfae;background:linear-gradient(180deg,#fff8e6,#fff3d6)!important}.apv .rsAngle.own{border-color:#f3c9c0;background:linear-gradient(180deg,#fff0ed,#ffe6e2)!important}
+.apv .rsAngle i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.08em}
+.apv .rsChips span{border-radius:999px;background:linear-gradient(180deg,#fff,#f4f2ec);border:1px solid #e7e4dc;box-shadow:0 1px 2px #1d1d2010;padding:5px 11px}
+.apv .rsAi,.apv .rsPage{border-radius:14px!important;border:1px solid #efece4!important;background:#fff!important;box-shadow:0 1px 2px #1d1d200d,0 8px 16px -14px #1d1d2030;padding:12px 14px!important}
+/* footer bar */
+.apv .apFoot{border-radius:18px!important;border:1px solid #ffffffb8!important;background:#ffffffd9!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);box-shadow:0 1px 0 #fff inset,0 18px 36px -18px #1d1d2059,0 2px 6px #1d1d2014!important;padding:10px 12px 10px 18px!important}
+.apv .apFoot button{border-radius:12px!important}.apv .apFoot button.primary{background:linear-gradient(180deg,#26262b,#111114)!important;box-shadow:0 1px 0 #ffffff26 inset,0 10px 20px -10px #111114a6;transition:transform .2s}.apv .apFoot button.primary:hover{transform:translateY(-1px)}
+/* Brief order: requirements stay on the left; on the right the research comes first, then what it added */
+.apv .apPlan.onlyBrief>.apvCard:first-child{grid-column:1;grid-row:1/span 2;align-self:start}
+.apv .apPlan.onlyBrief>.apvCard:last-child{grid-column:2;grid-row:1}
+.apv .apPlan.onlyBrief>.apvCard:nth-child(2):not(:last-child){grid-column:2;grid-row:2}
+.apv .apReq>div{padding:8px 12px!important}
