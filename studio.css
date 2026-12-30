@@ -739,21 +739,6 @@ header.prLogo{background:transparent;padding:0 6px 8px;color:#cacac8}
 .novol .krow>:nth-child(4),.novol .krow>:nth-child(5),.novol .krow>:nth-child(6),.novol .krow>:nth-child(7){display:none}
 .c-kw select{white-space:normal}
 
-/* keyword ideas */
-.ideaBar{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#525255}
-.ideaBar label{display:flex;align-items:center;gap:7px;font-weight:560;cursor:pointer}
-.ideaBar #ideaCount{margin-left:auto;color:#515154;font-weight:600}
-.ideaBar .primary{padding:8px 14px;font-size:12.5px;border-radius:9px}
-.ideaList{max-height:420px;overflow:auto;border:1px solid #e9ecef;border-radius:12px;background:#fff}
-.idea{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #f0f2f4;cursor:pointer;font-size:13px}
-.idea:first-child{border-top:0}.idea:hover{background:#fafcfd}
-.idea input{width:16px;height:16px;accent-color:#68686b;flex-shrink:0}
-.idea .ik{flex:1;min-width:0}.idea .ik b{font-weight:600;color:#1b1b1e}
-.idea .ik small{display:block;color:#91918f;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.idea .iv{min-width:74px;text-align:right;font-weight:650;font-variant-numeric:tabular-nums;color:#1b1b1e}
-.idea .iv em{font-style:normal;font-weight:450;color:#91918f;font-size:11px}
-.idea .typeChip{white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
-.ideaBar label{white-space:nowrap;flex:none;min-width:0}
 
 /* Overview: modern refresh */
 #panel>h1,#view>h1,.briefHead h1{font-family:Inter,sans-serif;font-weight:680;letter-spacing:-1.3px}
@@ -947,24 +932,8 @@ button.primary svg{color:#fff}
 .stats .stat.t0::after{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:3px;background:#2f9bea}
 
 /* Edit / remove actions on scope items */
-.rowActs{display:none;gap:4px;align-items:center}
-.rowActs i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#fff;border:1px solid #e2e2de;color:#4a4c52;cursor:pointer;font-style:normal}
-.rowActs i:hover{background:#17181c;border-color:#17181c;color:#fff}
-.rowActs i[data-act=del]:hover{background:#2f9bea;border-color:#2f9bea}
-.rowActs svg{width:13px;height:13px}
-.brandList .roCard .rowActs{grid-column:3;grid-row:1/3}
-.brandList .roCard.withLogo .rowActs{grid-column:4}
-.brandList .roCard:hover .rowActs,.brandList .roCard:focus-within .rowActs{display:inline-flex}
 .brandList .roCard:hover .tick,.brandList .roCard:hover em,.brandList .roCard:focus-within .tick{display:none}
-.brandList .pick.card .rowActs{position:absolute;right:10px;bottom:8px}
-.brandList .pick.card:hover .rowActs{display:inline-flex}
-.rowActs i svg{stroke:currentColor!important;color:inherit;display:block}
-.rowActs i{color:#3a3c42!important}
-.rowActs i:hover{color:#fff!important}
 
-.rowActs span{font:600 11px Inter,system-ui,sans-serif;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #dcdcd8;color:#2c2e33;cursor:pointer;white-space:nowrap}
-.rowActs span:hover{background:#17181c;border-color:#17181c;color:#fff}
-.rowActs span[data-act=del]:hover{background:#2f9bea;border-color:#2f9bea}
 
 /* Writer guide: research steps, page structure, rules */
 .guidebox h2{font:650 19px/1.3 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:6px 0 4px}
@@ -1101,7 +1070,6 @@ button.primary svg{color:#fff}
 #results .krow.pri-P1::before{background:#e8303a}
 .legend .lg1::before{background:#e8303a}
 .krow.pri-P1 .rank{background:#fde7e9!important;color:#c2212b!important}
-.rowActs span[data-act=del]:hover{background:#e8303a;border-color:#e8303a}
 .brandRoom .brandByline .heroTag{background:#e8303a;border-color:#e8303a}
 .kwHero .stats .stat.t0 .sico,.stats .stat.t0 .sico{background:linear-gradient(135deg,#2f9bea,#1b76c4)!important}
 .outRow>span{background:#e8f3fd;color:#1b76c4}
@@ -1150,7 +1118,7 @@ button.primary svg{color:#fff}
 .kwPanel #paths{display:none}
 .kwPanel .kwTools{margin-bottom:4px}
 .kwPanel.v-keywords .tVolType,.kwPanel.v-keywords #volBox,.kwPanel.v-keywords #sort{display:none}
-.kwPanel.v-projection #ideaBox,.kwPanel.v-projection .tStrat,.kwPanel.v-projection .auto{display:none}
+.kwPanel.v-projection .tStrat,.kwPanel.v-projection .auto{display:none}
 .kwPanel .filters{margin:14px 0 6px}
 .kwPanel #match{font-size:12px;color:#8a8f98}
 .kwPanel .auto{font-size:12px}
@@ -1205,7 +1173,6 @@ button.primary svg{color:#fff}
 .typeGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1000px){.typeGrid{grid-template-columns:1fr 1fr}}
 
-/* Keyword ideas moved to the foot of the Keywords screen, beside Strategy & sources */
 .kwPanel.v-keywords .kwTools{display:none}
 .kwFoot{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
 .kwFoot details[open]{flex:1 1 100%;order:2}
@@ -1422,8 +1389,6 @@ time[data-est]{font-variant-numeric:tabular-nums}
 
 /* autopilot pass: narrow screens and keyboard access */
 @media(max-width:1100px){#results{overflow-x:auto}#results .krow{min-width:780px}}
-.brandList .pick.card:focus-within .rowActs{display:inline-flex}
-@media(hover:none){.brandList [data-index] .rowActs{display:inline-flex}}
 @media(max-width:1100px){.apvGrid{grid-template-columns:minmax(0,1fr)!important}.apvSide{position:static!important}}
 
 .runhero .stopJob{margin-left:10px;background:transparent;border:1px solid #ffffff40;color:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:12px;cursor:pointer}
@@ -2039,7 +2004,7 @@ aside button.active{box-shadow:inset 3px 0 #ff5e8f}
 .kwIntent .ucTag{color:#4c4c4f!important;background:#f1f0ec!important}
 .kgroup,.kgroup b{color:#18181b!important}
 .volPartial{font-size:12.5px;color:#6b6b6e;margin:14px 2px}
-#volBox,#ideaBox{border:1px solid #ebe9e3;border-radius:14px;background:#fff}
+#volBox{border:1px solid #ebe9e3;border-radius:14px;background:#fff}
 
 .kwRedo{margin-top:10px;margin-left:auto;display:block;border:0;background:none;padding:0;font-size:12.5px;font-weight:650;color:#18181b;text-decoration:underline;cursor:pointer}
 /* Requirements screen: no blue */
@@ -2136,8 +2101,6 @@ html.stLock body>*:not(#stHero):not(#stSign):not(#sysGate):not(#stLaunch){visibi
 .brandList .pick.card{min-height:0;height:100%;padding:11px 40px 11px 14px;gap:2px}
 .brandList .pick.card:hover{transform:none}
 .brandList .pick.card small.addr{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
-.brandList .pick.card .rowActs{right:8px;bottom:6px;gap:3px}
-.brandList .pick.card .rowActs i{width:22px;height:22px;border-radius:7px;font-size:11px;line-height:1}
 .brandList .pick.card:hover small.addr,.brandList .pick.card:focus-within small.addr{padding-right:44px}
 .pickBar button[hidden]{display:none}
 
@@ -2202,8 +2165,6 @@ aside .histNav{padding:6px 12px}
 #results.viewKw .kgroup::before{display:none!important}
 #results.viewKw .kgroup b{font-size:13px}
 
-/* Keyword ideas at the foot of the plan: one outline when closed, not a box inside a box */
-.kwFoot #ideaBox:not([open]){border:0!important;background:none!important;padding:0!important}
 
 
 /* Keyword research header: a plain white card, numbers as a stat row, a small segmented switch, quiet chips with a colour dot */
@@ -2270,29 +2231,6 @@ aside .histNav{padding:6px 12px}
 .stratSites a{display:block;font-size:12.5px!important;color:#55575d;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 0}
 .stratSites a:hover{color:#17181c;text-decoration:underline}
 @media(max-width:1000px){.strat{grid-template-columns:1fr}}
-/* Keyword ideas: a compact header, a toolbar, and rows in the same style as the keyword table */
-.kwFoot #ideaBox[open]{padding:16px 18px 18px!important;border:1px solid #eceae4!important;border-radius:14px!important;background:#fff!important}
-#ideaBox .volPanel{gap:10px;padding-top:4px}
-#ideaBox .volRow{border:0!important;background:none!important;padding:0!important;gap:14px;align-items:center}
-#ideaBox .volRow b{font-size:13.5px}
-#ideaBox .volRow p{font-size:12.5px;max-width:640px;margin-top:2px}
-#ideaBox .volRow .primary{background:#fff!important;color:#17181c!important;border:1px solid #d9d7d0!important;padding:7px 12px!important;font-size:12.5px!important;border-radius:8px!important;box-shadow:none!important;min-height:0!important}
-#ideaBox .volRow .primary:hover{border-color:#17181c!important}
-#ideaBox .volStatus{margin:0;font-size:12px;color:#8b8d93}
-#ideaBox .ideaBar{position:sticky;top:0;z-index:2;background:#f6f5f1;border-radius:10px;padding:8px 8px 8px 14px;gap:12px}
-#ideaBox .ideaBar .primary{padding:7px 14px!important;border-radius:8px!important;min-height:0!important}
-#ideaBox .ideaBar .primary:disabled{background:#dcdad3!important;border-color:#dcdad3!important;color:#fff!important}
-#ideaBox .ideaList{max-height:520px;border:0!important;border-radius:0!important}
-#ideaBox .idea{padding:8px 14px;border-top:1px solid #f0efea;gap:12px}
-#ideaBox .idea:hover{background:#faf9f5}
-#ideaBox .idea:has(input:checked){background:#f4fbf7}
-#ideaBox .idea .ik{display:flex;align-items:baseline;gap:10px;min-width:0}
-#ideaBox .idea .ik b{font-size:13.5px;white-space:nowrap}
-#ideaBox .idea .ik small{flex:1;min-width:0;font-size:12px}
-#ideaBox .idea .typeChip{font-size:11.5px!important;font-weight:560!important;padding:2px 9px!important;border-radius:999px!important;background:#f1f0ec!important;color:#4c4c4f!important;border:0!important;box-shadow:none!important}
-#ideaBox .idea .typeChip.new{background:#fdebec!important;color:#b8202a!important}
-#ideaBox .idea .typeChip.opt{background:#e7f6ee!important;color:#17753f!important}
-#ideaBox .idea .iv{min-width:84px;font-size:13.5px}
 .stratSites>div{max-height:200px;overflow:auto}
 
 /* Foot of the keyword plan: two cards with a tile, a title, a line of help and an arrow, in place of two pills */
@@ -2310,13 +2248,9 @@ aside .histNav{padding:6px 12px}
 .kwFoot .ftText b i{font-style:normal;font-size:11px;font-weight:600;color:#55575d;background:#eceae4;border-radius:999px;padding:1px 8px}
 .kwFoot .ftText small{font-size:12px;font-weight:400;color:#7b7d84;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kwFoot details[open]>summary{border-color:#17181c!important}
-.kwFoot #ideaBox[open]{padding:0!important;border:0!important}
-.kwFoot #ideaBox[open]>.volPanel{margin-top:10px;padding:16px 18px 18px;border:1px solid #eceae4;border-radius:14px;background:#fff}
 @media(max-width:900px){.kwFoot{grid-template-columns:1fr}}
 
-/* Keyword ideas sits above the table; Strategy & sources stays at the foot */
 .kwFoot:has(>details:only-child){grid-template-columns:1fr!important}
-.kwFoot.kwTop{margin:0 0 14px!important;padding-top:0!important;border-top:0!important}
 
 /* In-app "are you sure" pop-up */
 dialog.sureBox{border:0;border-radius:18px;padding:24px 24px 20px;width:min(440px,calc(100vw - 40px));background:#fff;color:#17181c;box-shadow:0 24px 70px -20px #17181c80}
@@ -2328,3 +2262,13 @@ dialog.sureBox button{font:600 13.5px Inter,system-ui,sans-serif;padding:9px 16p
 dialog.sureBox .sureNo{background:#fff;color:#17181c;border:1px solid #dcdad3}
 dialog.sureBox .sureNo:hover{border-color:#17181c}
 dialog.sureBox .sureYes{background:#17181c!important;color:#fff!important;border:1px solid #17181c!important}
+
+/* The top bar (page name and its main buttons) stays in view while the page scrolls; sticky parts below it start under it */
+main>nav{position:sticky;top:0;z-index:30}
+#results .krow.khead{top:60px}
+.brandRail,.apvSide,.rvOut,.rvSide,.rvReq,.scopebox{top:74px}
+
+/* Content requirements: the page to refresh sits under its choice */
+.composer .artUrl{margin-top:8px;width:100%}
+.composer #artTone,.composer #artCta{resize:vertical;min-height:0}
+.kwHead h1 .kwIn{font-weight:400;color:#8b8d93;white-space:nowrap}

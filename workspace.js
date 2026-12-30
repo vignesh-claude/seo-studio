@@ -11,6 +11,10 @@ function compose(host){
   '<div class="fRow">'+tag('Search intent')+'<label class="kwCountry plain"><select id="artIntent" aria-label="Search intent"><option value="">Auto</option><option value="Informational">Informational</option><option value="Commercial">Commercial</option><option value="Transactional">Transactional</option><option value="Navigational">Navigational</option></select></label></div>'+
   '<div class="fRow">'+tag('Funnel stage')+'<label class="kwCountry plain"><select id="artFunnel" aria-label="Funnel stage"><option value="">Auto</option><option value="TOFU">TOFU</option><option value="MOFU">MOFU</option><option value="BOFU">BOFU</option></select></label></div>'+
  '</div><p class="fHelp" id="autoHelp">Auto fills these from the keyword. The outline research can still adjust the length; choose a value to fix it.</p>'+
+  '<div class="fGrid"><div class="fRow">'+tag('Page type')+'<label class="kwCountry plain"><select id="artType" aria-label="Page type"><option value="">Auto</option>'+[...CATS,'Other'].map(t=>'<option value="'+t+'">'+t+'</option>').join('')+'</select></label><p class="fHelp">Taken from the keyword plan when the keyword is in it.</p></div>'+
+  '<div class="fRow">'+tag('New page or refresh')+'<label class="kwCountry plain"><select id="artStatus" aria-label="New page or refresh"><option value="New page">New page</option><option value="Refresh">Refresh an existing page</option></select></label><input id="artUrl" class="artUrl" type="url" maxlength="300" placeholder="https://… the page to refresh" aria-label="Page to refresh" hidden></div></div>'+
+  '<div class="fGrid"><div class="fRow">'+tag('Tone of voice')+'<textarea id="artTone" rows="3" maxlength="300" placeholder="For example: plain, direct, no jargon"></textarea><p class="fHelp">From the brand profile. Change it for this article if needed.</p></div>'+
+  '<div class="fRow">'+tag('Call to action')+'<textarea id="artCta" rows="2" maxlength="200" placeholder="For example: Book a demo"></textarea><p class="fHelp">From the brand profile. What the reader should do next.</p></div></div>'+
  '<div class="fGrid"><div class="fRow">'+tag('Target audience')+'<div class="tagBox" id="audBox"><span id="audChips"></span><input id="audInput" maxlength="40" autocomplete="off" list="audList" placeholder="Add a reader and press Enter" aria-label="Add a target audience"><datalist id="audList"></datalist></div><p class="fHelp" id="audHelp">Chosen from the keyword once you enter one.</p></div>'+
  '<div class="fRow">'+tag('Secondary keywords')+'<div class="tagBox" id="secBox"><span id="secTags"></span><input id="secInput" maxlength="80" autocomplete="off" placeholder="Type a keyword and press Enter" aria-label="Add a secondary keyword"></div><p class="fHelp" id="secHelp">Suggested from the keyword once you choose one.</p></div></div>'+
  '<details class="aiFallback"><summary>Add AI answers yourself <small>Optional. The brief step reads Google, ChatGPT and Perplexity in Chrome; use this only when Chrome is not available.</small></summary><div class="fRow"><div class="browserNotes flat">'+'<div class="shotGrid" id="shotGrid"></div><details class="shotText"><summary>Paste the answers as text instead</summary><label>Notes for this keyword<textarea rows="4" maxlength="12000" id="browserEvidence" placeholder="Paste what the Google AI Overview, ChatGPT and Perplexity answer for this keyword in the target country, with the date and source links."></textarea></label></details></div></div></details>'+
@@ -110,13 +114,23 @@ function compose(host){
  if(manual)return
  pick(modes.includes(type)?type:/alternatives?/.test(q)?'Alternatives':/\b(vs\.?|versus)\b/.test(q)?'Vs':/\b(best|top)\b/.test(q)?'Listicle':'Other')
  }
+  // Page type and new-or-refresh come from the keyword plan; tone and call to action from the brand profile. All stay editable.
+  let autoType='',statusTouched=false
+  const flat=v=>(Array.isArray(v)?v.join(', '):String(v||'')).replace(/\s+/g,' ').trim()
+  $('artTone').value=flat(c.brand?.voice).slice(0,300);$('artCta').value=flat(c.brand?.cta).slice(0,200)
+  const showUrl=()=>{$('artUrl').hidden=$('artStatus').value!=='Refresh'}
+  $('artStatus').onchange=()=>{statusTouched=true;showUrl()};$('artUrl').oninput=()=>{statusTouched=true}
+  const planMeta=()=>{const q=norm($('targetQuery').value),pg=c.plan.pages.find(p=>norm(p.keyword)===q||(p.variants||[]).some(v=>norm(v)===q))
+   autoType=(pg&&cat(pg))||'';$('artType').options[0].textContent=autoType?'Auto · '+autoType:'Auto'
+   if(!statusTouched){const u=pg&&exists(pg)?existUrl(pg):'';$('artStatus').value=u?'Refresh':'New page';$('artUrl').value=u;showUrl()}}
+  $('targetQuery').addEventListener('input',planMeta);planMeta()
  const buttons=host.querySelectorAll('button[value]')
  buttons.forEach(b=>b.disabled=!!c.job.stage)
  $('quick').onsubmit=async e=>{
  e.preventDefault()
  if(!$('targetQuery').value.trim())return notify('Enter a keyword')
  buttons.forEach(b=>b.disabled=true);window.__slide=true
- await run(e.submitter?.value||'brief',{target:$('targetQuery').value.trim(),format,browserEvidence:$('browserEvidence').value,shots:shots.map(data=>({data})),secondary:sec.map(([k])=>k),audience:[...aud],instructions:$('artNotes').value,words:wordsTouched?Math.min(8000,Math.max(500,Math.round(+$('sumWords').value||0))):0,intent:$('artIntent').value||autoPick.intent,funnel:$('artFunnel').value||autoPick.funnel})
+ await run(e.submitter?.value||'brief',{target:$('targetQuery').value.trim(),format,browserEvidence:$('browserEvidence').value,shots:shots.map(data=>({data})),secondary:sec.map(([k])=>k),audience:[...aud],instructions:$('artNotes').value,words:wordsTouched?Math.min(8000,Math.max(500,Math.round(+$('sumWords').value||0))):0,intent:$('artIntent').value||autoPick.intent,funnel:$('artFunnel').value||autoPick.funnel,pageType:$('artType').value||autoType,pageStatus:$('artStatus').value,pageUrl:$('artStatus').value==='Refresh'?$('artUrl').value.trim():'',tone:$('artTone').value,cta:$('artCta').value})
  buttons.forEach(b=>b.disabled=false)
  }
 }
@@ -254,7 +268,7 @@ function runLive(x){
  const cur=steps.find(r=>r[0]==='run'),recent=keys.slice(-7).reverse()
  const bar=n=>'<div class="apSteps rvBarTop">'+['Content brief','Content outline','Content draft'].map((s,i)=>'<button type="button" disabled class="'+(i<n?'was':i===n?'on live':'')+'"><i>'+(i<n?'✓':i+1)+'</i>'+s+'</button>').join('<span></span>')+'</div>'
  const a=(x.articleInputs||{})[norm(j.target||'')]||{},pg=(x.plan?.pages||[]).find(p=>norm(p.keyword)===norm(j.target||''))
- const req=[['Primary keyword',j.target||x.domain],['Content type',j.format||pg?.type||'—'],['Target country',x.market],['Search intent',a.search_intent||'From the research'],['Funnel stage',a.funnel_stage||'—'],['Target length',a.target_words?(+a.target_words).toLocaleString()+' words':'Set by the research'],['Target audience',(a.audience||[]).join(', ')||'Every buyer in the brand profile'],['Secondary keywords',(a.secondary_keywords||[]).join(', ')||'None given'],['Your instructions',a.instructions||'None given']]
+ const req=[['Primary keyword',j.target||x.domain],['Content type',j.format||pg?.type||'—'],['Target country',x.market],['Search intent',a.search_intent||'From the research'],['Funnel stage',a.funnel_stage||'—'],['Target length',a.target_words?(+a.target_words).toLocaleString()+' words':'Set by the research'],['Target audience',(a.audience||[]).join(', ')||'Every buyer in the brand profile'],['Page type',a.page_type||'—'],['New or refresh',a.page_status==='Refresh'?'Refresh '+(a.existing_url||'an existing page'):'New page'],['Tone of voice',a.tone||'From the brand profile'],['Call to action',a.cta||'From the brand profile'],['Secondary keywords',(a.secondary_keywords||[]).join(', ')||'None given'],['Your instructions',a.instructions||'None given']]
  if(mode!=='discovery'){
   const brief=(x.briefs||[]).filter(b=>norm(b.target||'')===norm(j.target||'')).pop(),outline=String(j.outline||brief?.outline||'')
   const heads=outline.split('\n').filter(l=>/^##? /.test(l)).map(l=>({h1:/^# /.test(l),t:l.replace(/^#+\s*/,'').split(/\s+[—–]\s+/)[0]})),h1=heads.find(h=>h.h1)?.t||j.target||'',h2=heads.filter(h=>!h.h1)
@@ -651,28 +665,6 @@ function brandWorkspace(b,editable,groups,labels,selected){
  document.querySelector('.brandEmpty').hidden=hits>0
  }
  loadCardLogos()
- if(inScope&&!demo){
- document.querySelectorAll('#brandDetail .brandList [data-index]').forEach(el=>{
- const acts=document.createElement('span');acts.className='rowActs'
- acts.innerHTML='<i role="button" tabindex="0" data-act="edit" title="Edit this item" aria-label="Edit">'+icon('PenLine',13)+'</i><i role="button" tabindex="0" data-act="del" title="Remove from the brand profile" aria-label="Remove">✕</i>'
- el.append(acts)
- acts.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();e.target.click()}}
- acts.onclick=async e=>{
- e.stopPropagation();e.preventDefault()
- const act=e.target.closest('[data-act]')?.dataset.act,old=values[+el.dataset.index]
- if(!act||old==null)return
- let body={op:'removeitem',id:c.id,key:k,old}
- if(act==='edit'){const value=prompt('Edit this item',old);if(value==null||value.trim()===old)return;body={op:'edititem',id:c.id,key:k,old,value:value.trim()}}
- else if(!confirm('Remove "'+old+'" from '+labels[k].toLowerCase()+'?'))return
- try{
- const out=await (await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json()
- if(out.error){notify(out.error);return}
- try{const s=JSON.parse(localStorage.getItem('scope-'+c.id)||'null');if(s&&s[k]){s[k]=act==='edit'?s[k].map(v=>v===old?body.value.replace(/\s+/g,' '):v):s[k].filter(v=>v!==old);localStorage.setItem('scope-'+c.id,JSON.stringify(s))}}catch{localStorage.removeItem('scope-'+c.id)}
- await window.sync(true);notify((act==='edit'?'Updated':'Removed')+(c.plan?'. The keyword plan keeps its current pages.':''))
- }catch{notify('Could not save. Check the server is running.')}
- }
- })
- }
  if(inScope&&!demo){
  const one={products:b.offering_type==='products'||!b.offering_type?'product or feature':'service or offering',competitors:'competitor',industries:'industry',company_types:'company type',segments:'buyer or segment'}[k]
  const host=document.createElement('div');host.className='addRow'
