@@ -34,6 +34,7 @@ def show(i,name,n):
     left=max(0,int(n.get('since',0)+n.get('wait',0)-time.time()))
     print(f'SEO Studio is waiting for a Chrome reading.\nProject: {name}  (id {i})\nKind: {n["kind"]}\nThe studio carries on without it in about {left//60} min {left%60} s.\n')
     if n['kind']=='aio':
+        if n.get('want'):print('What is wanted: '+str(n['want'])+'\n')
         print('Read the answer on each of these pages:')
         for s in n.get('sources',[]):print(f'  - {s["name"]}: {s["url"]}'+(f'\n      {s["note"]}' if s.get('note') else ''))
         print('\nWrite a JSON file like this, with the answer text and the brands it names, one key per source you could read:')

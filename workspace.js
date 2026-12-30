@@ -1,21 +1,40 @@
 function compose(host){
  const modes=['Listicle','Vs','Alternatives','Other']
  const tag=(n,req)=>'<label class="fLabel">'+n+(req?'':' <em>Optional</em>')+'</label>'
- host.innerHTML='<section class="composer desk two"><form id="quick" class="noKw"><div class="deskMain"><div class="deskCard"><h3 class="deskCap">Keyword and page</h3>'+
- '<div class="fRow">'+tag('Primary keyword',1)+'<label class="cmd">'+icon('Search',18)+'<input required maxlength="240" list="suggestions" id="targetQuery" autocomplete="off" placeholder="Choose or enter a keyword"><button type="button" id="kwGo" class="kwGo" aria-label="Fetch details for this keyword">Fetch details ↵</button></label><datalist id="suggestions"></datalist><div class="kwChips" id="kwChips"></div></div>'+
- '<div class="fGrid even">'+
- '<div class="fRow">'+tag('Secondary keywords and variations')+'<div class="tagBox" id="secBox"><span id="secTags"></span><input id="secInput" maxlength="80" autocomplete="off" placeholder="Type a keyword and press Enter" aria-label="Add a secondary keyword"></div><p class="fHelp" id="secHelp">Suggested from the keyword once you choose one.</p></div>'+
- '<div class="fRow">'+tag('Entity keywords')+'<div class="tagBox"><span id="entitiesTags"></span><input id="entitiesInput" maxlength="80" autocomplete="off" placeholder="Type a term and press Enter" aria-label="Add to entity keywords"></div><p class="fHelp" id="entitiesHelp">Filled from the search results once you enter a keyword.</p></div>'+
- '</div>'+
- '<div class="fRow">'+tag('Query fan-outs')+'<div class="tagBox"><span id="fanoutsTags"></span><input id="fanoutsInput" maxlength="120" autocomplete="off" placeholder="Type a query and press Enter" aria-label="Add a query fan-out"></div><p class="fHelp" id="fanoutsHelp">Filled from the search results once you enter a keyword.</p></div>'+
- '<div class="fGrid"><div class="fRow">'+'<label class="fLabel">Content type <em>Detected from the keyword · change if needed</em></label>'+'<div class="path">'+modes.map(m=>'<button type="button" data-mode="'+m+'">'+esc(playbooks[m].label)+'</button>').join('')+'</div><p id="writerHint"></p></div>'+
- '</div></div>'+
- '<p class="deskEmpty">Type a keyword and press Enter. Content type, keywords and audience then fill in for you to review.</p><div class="deskCard details"><h3 class="deskCap">Details <em>filled from the keyword, all editable</em></h3>'+
+ host.innerHTML='<section class="composer desk two"><form id="quick" class="noKw"><div class="deskMain"><div class="deskCard"><h3 class="deskCap">What to write</h3>'+
+ '<div class="fRow">'+tag('Primary keyword',1)+'<label class="cmd">'+icon('Search',18)+'<input required maxlength="240" list="suggestions" id="targetQuery" autocomplete="off" placeholder="Choose or enter a keyword"><span class="kwVol" id="kwVol" hidden></span><button type="button" id="kwGo" class="kwGo" aria-label="Fetch details for this keyword">Fetch details ↵</button></label><datalist id="suggestions"></datalist><div class="kwChips" id="kwChips"></div></div>'+'<div class="kwType"><span>Content type</span>'+'<div class="path">'+modes.map(m=>'<button type="button" data-mode="'+m+'">'+esc(playbooks[m].label)+'</button>').join('')+'</div></div><p id="writerHint"></p></div>'+
+ '<div class="crProg" id="crProg" hidden><div><i id="crBar"></i></div><span id="crCount" aria-live="polite"></span></div>'+
+ '<p class="deskEmpty">Type a keyword and press Enter. Search volume, audience, keywords, fan-outs, entities and word count then fill in one by one.</p>'+
+ '<h3 class="rcSec"><span>Keywords</span><em></em></h3><div class="rcGrid">'+(rc=>rc('sec','Secondary keywords and variations','<div class="tagBox" id="secBox"><span id="secTags"></span><input id="secInput" maxlength="80" autocomplete="off" placeholder="Type a keyword and press Enter" aria-label="Add a secondary keyword"></div><p class="fHelp" id="secHelp">Suggested from the keyword once you choose one.</p>')+
+  rc('ent','Entity keywords','<div class="tagBox"><span id="entitiesTags"></span><input id="entitiesInput" maxlength="80" autocomplete="off" placeholder="Type a term and press Enter" aria-label="Add to entity keywords"></div><p class="fHelp" id="entitiesHelp">Filled from the search results once you enter a keyword.</p>')+
+  rc('fan','Query fan-outs','<div class="tagBox"><span id="fanoutsTags"></span><input id="fanoutsInput" maxlength="120" autocomplete="off" placeholder="Type a query and press Enter" aria-label="Add a query fan-out"></div><p class="fHelp" id="fanoutsHelp">Filled from the search results once you enter a keyword.</p>')+
+  '</div><h3 class="rcSec"><span>Reader and length</span><em></em></h3><div class="rcGrid three">'+
+  rc('aud','Target audience','<div class="tagBox" id="audBox"><span id="audChips"></span><input id="audInput" maxlength="40" autocomplete="off" list="audList" placeholder="Add a reader and press Enter" aria-label="Add a target audience"><datalist id="audList"></datalist></div><p class="fHelp" id="audHelp">Chosen from the keyword once you enter one.</p>')+
+  rc('level','Reading level','<label class="kwCountry plain"><select id="artLevel" aria-label="Reading level">'+['6th grade','8th grade','10th grade','12th grade'].map(l=>'<option'+(l==='8th grade'?' selected':'')+'>'+l+'</option>').join('')+'</select></label><p class="fHelp" id="levelHelp">Suggested from the target audience once you enter a keyword.</p>')+
+  rc('words','Word count','<div class="rcWords"><input id="sumWords" type="number" min="500" max="8000" step="100" inputmode="numeric" placeholder="Auto" aria-label="Target length in words"><span>words</span></div><p class="fHelp" id="wordsHelp">Measured on the top-ranking pages once you enter a keyword.</p>'))((k,t,body)=>'<section class="rc done" data-rc="'+k+'"><header><span class="rcDot"></span><b>'+t+'</b><em></em><button type="button" class="rcRetry" hidden>Retry</button></header><div class="rcSk" aria-hidden="true"><i></i><i></i></div><div class="rcBody">'+body+'</div></section>')+'</div>'+
+ '<div class="deskCard details"><h3 class="deskCap">Options</h3><div class="optStack">'+
  '<div class="fRow">'+tag('Point of view')+'<label class="kwCountry plain"><select id="artPov" aria-label="Point of view"><option value="We and you">We, our · reader as you</option><option value="I and you">I, my · reader as you</option></select></label></div>'+
- '<div class="fRow">'+tag('Target audience')+'<div class="tagBox" id="audBox"><span id="audChips"></span><input id="audInput" maxlength="40" autocomplete="off" list="audList" placeholder="Add a reader and press Enter" aria-label="Add a target audience"><datalist id="audList"></datalist></div><p class="fHelp" id="audHelp">Chosen from the keyword once you enter one.</p></div>'+
- '<div class="fRow">'+tag('Additional instructions')+'<textarea id="artNotes" rows="3" maxlength="1500" placeholder="Anything specific to this article: an angle to take, a product to stress, something to leave out."></textarea></div>'+
- '</div></div><aside class="deskSide"><h3 class="deskCap">This article</h3><dl class="sumList"><div><dt>Keyword</dt><dd id="sumKw">Not chosen yet</dd></div><div><dt>Content type</dt><dd id="sumType"></dd></div><div><dt>Country</dt><dd id="sumMarket"></dd></div><div class="sumAuto sumStack"><dt>Target audience</dt><dd id="sumAud">—</dd></div><div class="sumAuto sumStack"><dt>Secondary keywords</dt><dd id="sumSec">—</dd></div></dl><div class="kwProj" id="kwProj"></div><p class="fetchLine" id="sumFetch" hidden><i></i>Fetching details for this keyword…</p><div class="row"><button value="brief" class="primary">Build outline →</button></div><p class="hint">Next step: the content outline. You review and approve it before any research or writing starts.</p></aside></form></section>'
+ '<div class="fRow">'+tag('Additional instructions')+'<textarea id="artNotes" rows="3" maxlength="1500" placeholder="Anything specific to this article: an angle to take, a product to stress, something to leave out."></textarea></div></div>'+
+ '</div></div><aside class="deskSide"><h3 class="deskCap">This article</h3><dl class="sumList"><div><dt>Keyword</dt><dd id="sumKw">Not chosen yet</dd></div><div><dt>Content type</dt><dd id="sumType"></dd></div><div><dt>Country</dt><dd id="sumMarket"></dd></div><div class="sumAuto sumStack"><dt>Target audience</dt><dd id="sumAud">—</dd></div><div class="sumAuto"><dt>Reading level</dt><dd id="sumLevel">—</dd></div><div class="sumAuto"><dt>Word count</dt><dd id="sumWordsOut">—</dd></div><div class="sumAuto sumStack"><details class="sumFold"><summary><span>Secondary keywords</span><b id="sumSecN">0</b></summary><dd id="sumSec">—</dd></details></div></dl><div class="kwProj" id="kwProj"></div><p class="fetchLine" id="sumFetch" hidden><i></i>Fetching details for this keyword…</p><div class="row"><button value="brief" class="primary">Build outline →</button></div><p class="hint">Next step: the content outline. You review and approve it before any research or writing starts.</p></aside></form></section>'
  const aud=new Set(),sec=[];let audTouched=false,audExtra=[],committed=''
+ // Result cards fill in place, one by one, once a keyword is confirmed; a card that is still waiting shows a placeholder.
+ var stage=null,stageTimer=0,volReady=false,wordsTouched=false,levelTouched=false,termFail={terms:false,ents:false}
+ const rcEmpty=k=>k==='sec'?!sec.length:k==='fan'?!extra.fanouts.length:k==='ent'?!extra.entities.length:k==='words'?!$('sumWords').value:false
+ const rcKey={type:'vol',aud:'assist',level:'assist',sec:'terms',fan:'terms',ent:'ents',words:'ents'}
+ function rcMeta(k){const n=v=>v?v+' found':'None found';return k==='type'?(($('sumType')||{}).textContent||''):k==='aud'?(aud.size?aud.size+' chosen':'Every buyer'):k==='level'?$('artLevel').value:k==='sec'?n(sec.length):k==='fan'?n(typeof extra==='undefined'?0:extra.fanouts.length):k==='ent'?n(typeof extra==='undefined'?0:extra.entities.length):($('sumWords').value?(+$('sumWords').value).toLocaleString()+' words':'Set by the research')}
+ function stageDraw(){const f=$('quick');if(!f)return;const cards=[...f.querySelectorAll('[data-rc]')];let run=false,ready=0
+  cards.forEach(el=>{const done=!stage||stage[rcKey[el.dataset.rc]],key=rcKey[el.dataset.rc];let failed=false;try{failed=done&&termFail[key]&&rcEmpty(el.dataset.rc)}catch(e){}const cls=failed?'fail':done?'done':run?'wait':'run';if(done)ready++;else run=true;if(!el.classList.contains(cls)){el.classList.remove('done','run','wait','fail');el.classList.add(cls)}el.querySelector('.rcRetry').hidden=!failed
+   let meta='Waiting';if(failed)meta='Could not fetch';else if(done){try{meta=rcMeta(el.dataset.rc)}catch(e){meta=''}}else if(cls==='run')meta='Fetching…';el.querySelector('em').textContent=meta})
+  f.querySelectorAll('.rcGrid').forEach(g=>{const n=g.querySelectorAll('[data-rc]').length,d=g.querySelectorAll('.rc.done').length;g.previousElementSibling.querySelector('em').textContent=stage?d+' of '+n+' ready':''})
+  $('sumLevel').textContent=stage&&!stage.assist?'Fetching…':$('artLevel').value;$('sumWordsOut').textContent=stage&&!stage.ents?'Fetching…':$('sumWords').value?(+$('sumWords').value).toLocaleString()+' words':'Set by the research'
+  $('crProg').hidden=!stage;$('crBar').style.width=Math.round(ready/cards.length*100)+'%';$('crCount').textContent=ready+' of '+cards.length+' ready'}
+ function stageEnd(){if(!stage)return;stage=null;clearTimeout(stageTimer);stageDraw()}
+ function stageMark(k){if(!stage||stage[k])return;stage[k]=true;stageDraw();if(Object.values(stage).every(Boolean)){clearTimeout(stageTimer);stageTimer=setTimeout(stageEnd,900)}}
+ function stageNeed(...ks){if(demo)return;if(!stage)stage={vol:true,assist:true,terms:true,ents:true};ks.forEach(k=>stage[k]=false);stageDraw();clearTimeout(stageTimer);stageTimer=setTimeout(stageEnd,180000)}
+ function stageStart(){if(demo)return;stage={vol:volReady,assist:false,terms:false,ents:false};stageDraw();clearTimeout(stageTimer);stageTimer=setTimeout(stageEnd,180000)}
+ $('quick').querySelectorAll('.rcRetry').forEach(b=>b.onclick=()=>{termsFor='';stage={vol:true,assist:true,terms:false,ents:false};clearTimeout(stageTimer);stageTimer=setTimeout(stageEnd,180000);loadTerms()})
+ $('artLevel').addEventListener('change',()=>{levelTouched=true;$('levelHelp').textContent='Your choice.';stageDraw()})
+ $('sumWords').addEventListener('input',e=>{e.stopPropagation();wordsTouched=$('sumWords').value!=='';stageDraw()})
  const drawAud=()=>{const list=[...aud];$('audChips').innerHTML=list.map((a,n)=>'<i>'+esc(a)+'<button type="button" data-aud="'+n+'" aria-label="Remove '+esc(a)+'">×</button></i>').join('')
   $('audList').innerHTML=((c.brand&&c.brand.segments)||[]).filter(a=>!aud.has(a)).map(a=>'<option value="'+esc(a)+'"></option>').join('')
   $('audChips').querySelectorAll('[data-aud]').forEach(b=>b.onclick=()=>{audTouched=true;aud.delete(list[+b.dataset.aud]);drawAud()})}
@@ -33,50 +52,58 @@ function compose(host){
  $('targetQuery').addEventListener('input',planSec)
  const helpMemo=new Map(),autoPick={intent:'',funnel:''};let helpTimer=0,helpSeq=0
  const setAuto=()=>{}
- const busy=(on,sec)=>{const f=$('quick');if(!f)return;if(on)setAuto();f.classList.toggle('fetching',!!on);f.classList.toggle('fetchSec',!!(on&&sec));const l=$('sumFetch');if(l)l.hidden=!on}
+ const busy=(on,sec)=>{const f=$('quick');if(!f)return;if(on)setAuto();f.classList.toggle('fetching',!!on);f.classList.toggle('fetchSec',!!(on&&sec));const l=$('sumFetch');if(l)l.hidden=!on;if(!on)stageMark('assist')}
  const applyHelp=(v,inPlan)=>{if(!$('audChips')||!$('secTags'))return;busy(0);if(!inPlan){for(let n=sec.length-1;n>=0;n--)if(sec[n][2]===1)sec.splice(n,1);(v.secondary||[]).forEach(r=>{addSec(r.keyword,r.volume);const row=sec.find(([x])=>x.toLowerCase()===String(r.keyword).toLowerCase());if(row)row[2]=1});drawSec()}
   
   setAuto(v.intent,v.funnel,v.words);autoPick.intent=v.intent||'';autoPick.funnel=v.funnel||''
+  if(!levelTouched){$('artLevel').value=v.level||'8th grade';$('levelHelp').textContent=v.level?(v.level_why||'Suggested for the target audience.')+' Change it if you need to.':'No suggestion for this keyword, so the default is used. Change it if you need to.'}
   if(!audTouched){aud.clear();audExtra=(v.extra||[]).slice(0,2);[...(v.audience||[]),...audExtra].forEach(a=>aud.add(a));drawAud()}
   $('audHelp').textContent=audTouched?'Your choice. Empty means every buyer in the brand profile.':(v.audience||[]).length||(v.extra||[]).length?'Chosen for this keyword. Remove any or add your own; empty means every buyer.':'No specific reader found. Add one, or leave empty to write for every buyer.'}
  const assist=()=>{clearTimeout(helpTimer);const q=norm($('targetQuery').value),m=c.market;if(demo||q.length<6||q.split(' ').length<2||$('targetQuery').value.trim()!==committed){helpSeq++;return busy(0)}
   const inPlan=c.plan.pages.some(p=>norm(p.keyword)===q&&(p.secondary||[]).length),key=q+'|'+m+'|'+format;if(helpMemo.has(key))return applyHelp(helpMemo.get(key),inPlan)
   const seq=++helpSeq;busy(1,0)
   helpTimer=setTimeout(()=>{if(seq!==helpSeq)return;if(!audTouched)$('audHelp').textContent='Choosing the likely readers…'
+   stageNeed('assist')
    fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'kwAssist',id:c.id,keyword:q,market:m,format,secondary:false})}).then(r=>r.json()).then(v=>{if(seq!==helpSeq)return;if(v.error)return busy(0);helpMemo.set(key,v);applyHelp(v,inPlan)}).catch(()=>{if(seq===helpSeq)busy(0)})},1300)}
  $('targetQuery').addEventListener('input',assist)
  // Details load when the keyword is confirmed with Enter or the button; a keyword set by the tool or picked from the list counts as confirmed.
  $('quick').addEventListener('input',e=>{if(e.target.id==='targetQuery'&&(!e.isTrusted||e.inputType==='insertReplacementText'))committed=e.target.value.trim()},true)
- const sumMore=()=>{if(!$('sumAud'))return;$('sumAud').textContent=[...aud].join(', ')||'Every buyer';$('sumSec').textContent=sec.length?sec.map(([k])=>k).join(', '):'None'}
+ const sumMore=()=>{if(!$('sumAud'))return;$('sumAud').textContent=[...aud].join(', ')||'Every buyer';$('sumSec').textContent=sec.length?sec.map(([k])=>k).join(', '):'None';if($('sumSecN'))$('sumSecN').textContent=sec.length}
  new MutationObserver(sumMore).observe($('audChips'),{childList:true});new MutationObserver(sumMore).observe($('secTags'),{childList:true});sumMore()
- const commitKw=()=>{committed=$('targetQuery').value.trim();if(committed.length<2)return notify('Enter a keyword');sumUp();assist();loadTerms()}
+ const commitKw=()=>{committed=$('targetQuery').value.trim();if(committed.length<2)return notify('Enter a keyword');levelTouched=false;stageStart();sumUp();assist();loadTerms()}
  $('targetQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commitKw()}});$('kwGo').onclick=commitKw
  drawAud();drawSec()
  // Variations and entity keywords the user wants included; the research adds its own to both.
- const extra={entities:[],fanouts:[]}
+ const extra={entities:[],fanouts:[]},vols=new Map()
+ // Search volume for the secondary keywords and variations, from Google Ads for the project's country.
+ const loadVols=list=>{const want=[...new Set(list.map(k=>norm(k)))].filter(k=>k&&!vols.has(k)&&k.length<=80&&k.split(' ').length<=10);if(demo||!want.length)return
+  fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'kwVolumes',id:c.id,keywords:want,market:c.market})}).then(r=>r.json()).then(v=>{if(!v.volumes||!$('secTags'))return;want.forEach(k=>vols.set(k,+v.volumes[k]||0));sec.forEach(r=>{if(!r[1]&&vols.get(norm(r[0])))r[1]=vols.get(norm(r[0]))});drawSec()}).catch(()=>{})}
  const drawExtra=k=>{const box=$(k+'Tags');box.innerHTML=extra[k].map((t,n)=>'<i>'+esc(t)+'<button type="button" data-x="'+n+'" aria-label="Remove '+esc(t)+'">×</button></i>').join('');box.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{extra[k].splice(+b.dataset.x,1);drawExtra(k)})}
  const addExtra=k=>{const i=$(k+'Input'),v=i.value.replace(/\s+/g,' ').trim().slice(0,120);i.value='';if(v&&extra[k].length<20&&!extra[k].some(t=>t.toLowerCase()===v.toLowerCase())){extra[k].push(v);drawExtra(k)}}
  Object.keys(extra).forEach(k=>{$(k+'Input').onkeydown=e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();addExtra(k)}else if(e.key==='Backspace'&&!$(k+'Input').value&&extra[k].length){extra[k].pop();drawExtra(k)}};$(k+'Input').onblur=()=>addExtra(k);$(k+'Input').addEventListener('input',e=>e.stopPropagation())})
  // The three keyword lists fill from the live search results once a keyword is confirmed; the outline research refines them later.
  const termMemo=new Map(),termText={sec:'Related searches and other wordings of this keyword. Remove any, or add your own.',entities:'Terms the top-ranking pages share. Remove any, or add your own.',fanouts:'Follow-up searches an AI search engine is likely to run. The article answers each one. Remove any, or add your own.'};let termSeq=0,termsFor=''
- const termHelp=on=>{if(!$('secHelp'))return;$('secHelp').textContent=on?'Finding these in the search results…':termText.sec;$('fanoutsHelp').textContent=on?'Working out the follow-up searches…':termText.fanouts;$('entitiesHelp').textContent=on?'Reading the top-ranking pages…':termText.entities}
- const applyTerms=v=>{if(!$('secHelp'))return;if(v.secondary||v.variations){[...(v.secondary||[]),...(v.variations||[])].forEach(k=>{const had=sec.length;addSec(k,0);if(sec.length>had)sec[sec.length-1][2]=2});drawSec();$('secHelp').textContent=termText.sec;(v.fanouts||[]).forEach(t=>{if(extra.fanouts.length<12&&!extra.fanouts.some(x=>x.toLowerCase()===String(t).toLowerCase()))extra.fanouts.push(String(t))});drawExtra('fanouts');$('fanoutsHelp').textContent=termText.fanouts}
-  if(v.entities){v.entities.forEach(t=>{if(extra.entities.length<20&&!extra.entities.some(x=>x.toLowerCase()===String(t).toLowerCase()))extra.entities.push(String(t))});drawExtra('entities');$('entitiesHelp').textContent=v.entities.length?termText.entities+(v.pages?' Read from '+v.pages+' pages.':''):'Could not read the ranking pages. Add your own; the research finds them later.'}}
- const loadTerms=()=>{const q=norm($('targetQuery').value);if(demo||q.length<3||q===termsFor)return
-  for(let n=sec.length-1;n>=0;n--)if(sec[n][2]===2)sec.splice(n,1);drawSec();extra.entities=[];extra.fanouts=[];drawExtra('entities');drawExtra('fanouts')
-  if(termMemo.has(q)){termsFor=q;return applyTerms(termMemo.get(q))}
-  const seq=++termSeq;termHelp(1)
-  const part=op=>fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id:c.id,keyword:q,market:c.market})}).then(r=>r.json()).then(v=>{if(seq!==termSeq||v.error)return null;applyTerms(v);return v}).catch(()=>null)
-  Promise.all([part('kwTerms'),part('kwEntities')]).then(([a,b])=>{if(seq!==termSeq||!$('secHelp'))return;if(!a){$('secHelp').textContent=termText.sec;$('fanoutsHelp').textContent=termText.fanouts}if(!b)$('entitiesHelp').textContent=termText.entities;if(a&&b){termsFor=q;termMemo.set(q,{...a,...b});saveDraft()}})}
+ const busyBox=(id,on,msg)=>{const b=$(id)&&$(id).closest('.tagBox');if(!b)return;b.classList.toggle('loading',!!on);const i=b.querySelector('input');if(!i)return;i.dataset.ph=i.dataset.ph||i.placeholder;i.placeholder=on?msg:i.dataset.ph}
+ const termHelp=on=>{if(!$('secHelp'))return;busyBox('secTags',on,'Fetching related searches…');busyBox('fanoutsTags',on,'Fetching fan-out queries…');busyBox('entitiesTags',on,'Reading the top-ranking pages…');$('secHelp').textContent=on?'Finding these in the search results…':termText.sec;$('fanoutsHelp').textContent=on?'Working out the follow-up searches…':termText.fanouts;$('entitiesHelp').textContent=on?'Reading the top-ranking pages…':termText.entities}
+ const applyTerms=v=>{if(!$('secHelp'))return;if(v.secondary||v.variations){busyBox('secTags',0);busyBox('fanoutsTags',0);[...(v.secondary||[]),...(v.variations||[])].forEach(k=>{const had=sec.length;addSec(k,0);if(sec.length>had)sec[sec.length-1][2]=2});drawSec();$('secHelp').textContent=termText.sec;(v.fanouts||[]).forEach(t=>{if(extra.fanouts.length<12&&!extra.fanouts.some(x=>x.toLowerCase()===String(t).toLowerCase()))extra.fanouts.push(String(t))});drawExtra('fanouts');$('fanoutsHelp').textContent=termText.fanouts;loadVols(sec.map(r=>r[0]))}
+  if(v.entities){if(!wordsTouched){$('sumWords').value=v.words||'';$('wordsHelp').textContent=v.words&&(v.words_top||[]).length?'Matches the top-ranking page measured, '+v.words_top[0].site+' (rank '+v.words_top[0].rank+', '+(+v.words_top[0].words).toLocaleString()+' words).'+(v.words_top.length>1?' Others: '+v.words_top.slice(1).map(r=>'rank '+r.rank+' '+(+r.words).toLocaleString()).join(', ')+'.':'')+' Change it to fix the length.':'Could not measure the ranking pages. The research sets the length; type a number to fix it.'}busyBox('entitiesTags',0);v.entities.forEach(t=>{if(extra.entities.length<20&&!extra.entities.some(x=>x.toLowerCase()===String(t).toLowerCase()))extra.entities.push(String(t))});drawExtra('entities');$('entitiesHelp').textContent=v.entities.length?termText.entities+(v.pages?' Read from '+v.pages+' pages.':''):'Could not read the ranking pages. Add your own; the research finds them later.'}}
+ const loadTerms=()=>{const q=norm($('targetQuery').value);if(demo||q.length<3||q===termsFor){stageMark('terms');stageMark('ents');return}
+  for(let n=sec.length-1;n>=0;n--)if(sec[n][2]===2)sec.splice(n,1);drawSec();extra.entities=[];extra.fanouts=[];drawExtra('entities');drawExtra('fanouts');if(!wordsTouched){$('sumWords').value='';$('wordsHelp').textContent='Measured on the top-ranking pages for this keyword.'}
+  if(termMemo.has(q)){termsFor=q;applyTerms(termMemo.get(q));stageMark('terms');stageMark('ents');return}
+  const seq=++termSeq;termHelp(1);termFail.terms=termFail.ents=false;stageNeed('terms','ents')
+  const part=op=>fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,id:c.id,keyword:q,market:c.market})}).then(r=>r.json()).then(v=>{if(seq!==termSeq||v.error)return null;applyTerms(v);return v}).catch(()=>null).then(v=>{if(seq===termSeq){const k=op==='kwTerms'?'terms':'ents';termFail[k]=!v;stageMark(k);stageDraw()}return v})
+  Promise.all([part('kwTerms'),part('kwEntities')]).then(([a,b])=>{if(seq!==termSeq||!$('secHelp'))return;['secTags','fanoutsTags','entitiesTags'].forEach(i=>busyBox(i,0));if(!a){$('secHelp').textContent=termText.sec;$('fanoutsHelp').textContent=termText.fanouts}if(!b)$('entitiesHelp').textContent=termText.entities;if(a&&b){termsFor=q;termMemo.set(q,{...a,...b});saveDraft()}})}
  const flagOf=m=>({india:'🇮🇳','united states':'🇺🇸',usa:'🇺🇸',us:'🇺🇸','united kingdom':'🇬🇧',uk:'🇬🇧',uae:'🇦🇪','united arab emirates':'🇦🇪',canada:'🇨🇦',australia:'🇦🇺',singapore:'🇸🇬',germany:'🇩🇪'}[String(m||'').trim().toLowerCase()]||'🌐')
  const sumUp=()=>{const now=$('targetQuery').value.trim(),has=now.length>1,ready=has&&now===committed;$('quick').classList.toggle('noKw',!ready);$('quick').classList.toggle('kwTyped',has&&!ready);$('quick').querySelectorAll('.deskSide .row button').forEach(b=>b.disabled=!has);$('sumKw').textContent=$('targetQuery').value.trim()||'Not chosen yet';$('sumType').textContent=(format==='Other'&&autoType&&!modes.includes(autoType)?autoType:host.querySelector('[data-mode].active')?.textContent)||'';$('sumMarket').textContent=flagOf(c.market)+' '+c.market}
  $('quick').addEventListener('input',sumUp);$('quick').addEventListener('click',()=>setTimeout(sumUp))
  setTimeout(sumUp)
  const A={multiplier:4,traffic_rate:.02,lead_rate:.02,...(c.assumptions||{})},volMemo=new Map()
  let volTimer=0,volSeq=0
- const showProj=(v,m,note)=>{if(!$('kwProj'))return;const f=n=>n>=10?Math.round(n).toLocaleString():(Math.round(n*10)/10).toLocaleString(),vis=(v||0)*A.multiplier*A.traffic_rate
-  $('kwProj').innerHTML=note?'<small>'+esc(note)+'</small>':'<div><b>'+(v||0).toLocaleString()+'</b><span>searches / month in '+esc(m)+'</span></div>'}
- const lookVol=()=>{clearTimeout(volTimer);const q=norm($('targetQuery').value),m=String(c.market||'').trim();if(!q||!m){$('kwProj').innerHTML='<small>Choose a keyword to see its search volume.</small>';return}
+ const showProj=(v,m,note)=>{if(!$('kwProj'))return;volReady=!/^Checking/.test(note||'');if(volReady)stageMark('vol');const f=n=>n>=10?Math.round(n).toLocaleString():(Math.round(n*10)/10).toLocaleString(),vis=(v||0)*A.multiplier*A.traffic_rate
+  $('kwProj').innerHTML=note?'<small>'+esc(note)+'</small>':'<div><b>'+(v||0).toLocaleString()+'</b><span>searches / month in '+esc(m)+'</span></div>'
+  if($('rcVolN'))$('rcVolN').textContent=note?'–':(v||0).toLocaleString()
+  const b=$('kwVol');if(b){b.hidden=!!note||!$('targetQuery').value.trim();b.innerHTML='<b>'+(v||0).toLocaleString()+'</b> searches / mo'}}
+ const lookVol=()=>{clearTimeout(volTimer);const q=norm($('targetQuery').value),m=String(c.market||'').trim();if(!q||!m){$('kwProj').innerHTML='<small>Choose a keyword to see its search volume.</small>';if($('kwVol'))$('kwVol').hidden=true;return}
   const own=m.toLowerCase()===String(c.market||'').toLowerCase(),known=own?(c.metrics||{})[q]:undefined,key=q+'|'+m.toLowerCase()
   if(known!=null)return showProj(+known,m)
   if(volMemo.has(key))return showProj(volMemo.get(key),m)
@@ -115,8 +142,8 @@ function compose(host){
   $('targetQuery').addEventListener('input',planMeta);planMeta()
  // The form survives a page refresh: everything filled for the confirmed keyword is kept in this browser until the outline is built.
  const draftKey='req-'+c.id,helpKey=()=>norm($('targetQuery').value)+'|'+c.market+'|'+format
- const saveDraft=()=>{if(demo||!$('targetQuery'))return;const now=$('targetQuery').value.trim();try{if(!now)return localStorage.removeItem(draftKey);if(now!==committed)return
-  localStorage.setItem(draftKey,JSON.stringify({kw:now,format,manual,aud:[...aud],audTouched,sec,entities:extra.entities,fanouts:extra.fanouts,termsFor,notes:$('artNotes').value,pov:$('artPov').value,help:helpMemo.get(helpKey())||null}))}catch(e){}}
+ const saveDraft=()=>{if(demo||!$('targetQuery'))return;stageDraw();const now=$('targetQuery').value.trim();try{if(!now)return localStorage.removeItem(draftKey);if(now!==committed)return
+  localStorage.setItem(draftKey,JSON.stringify({kw:now,format,manual,aud:[...aud],audTouched,sec,entities:extra.entities,fanouts:extra.fanouts,termsFor,words:$('sumWords').value,wordsTouched,wordsHelp:$('wordsHelp').textContent,level:$('artLevel').value,levelTouched,levelHelp:$('levelHelp').textContent,notes:$('artNotes').value,pov:$('artPov').value,help:helpMemo.get(helpKey())||null}))}catch(e){}}
  try{const d=demo?null:JSON.parse(localStorage.getItem(draftKey)||'null')
   if(d&&d.kw){if(d.manual&&modes.includes(d.format)){manual=true;pick(d.format)}
    $('targetQuery').value=d.kw;committed=d.kw
@@ -125,17 +152,20 @@ function compose(host){
    if(d.audTouched){audTouched=true;aud.clear();(d.aud||[]).forEach(a=>aud.add(a));drawAud()}
    Object.keys(extra).forEach(k=>{if(Array.isArray(d[k])){extra[k]=d[k].slice(0,20);drawExtra(k)}})
    if(Array.isArray(d.sec)){sec.length=0;d.sec.forEach(r=>sec.push(r));drawSec()}
+   if(d.words){$('sumWords').value=d.words;wordsTouched=!!d.wordsTouched;if(d.wordsHelp)$('wordsHelp').textContent=d.wordsHelp}
+   if(d.level){$('artLevel').value=d.level;levelTouched=!!d.levelTouched;if(d.levelHelp)$('levelHelp').textContent=d.levelHelp}
    termsFor=d.termsFor||'';if(termsFor===norm(d.kw))termHelp(0);else loadTerms()
    $('artNotes').value=d.notes||'';if(['We and you','I and you'].includes(d.pov))$('artPov').value=d.pov
    sumUp()}}catch(e){}
  {let t=0;const later=()=>{clearTimeout(t);t=setTimeout(saveDraft,300)};['input','change','click','keyup'].forEach(k=>$('quick').addEventListener(k,later,true));['audChips','secTags','entitiesTags','fanoutsTags'].forEach(i=>new MutationObserver(later).observe($(i),{childList:true}))}
+ stageDraw()
  const buttons=host.querySelectorAll('button[value]')
  buttons.forEach(b=>b.disabled=!!c.job.stage)
  $('quick').onsubmit=async e=>{
  e.preventDefault()
  if(!$('targetQuery').value.trim())return notify('Enter a keyword')
  buttons.forEach(b=>b.disabled=true);window.__slide=true
- await run(e.submitter?.value||'brief',{target:$('targetQuery').value.trim(),format,secondary:sec.map(([k])=>k),entities:extra.entities,fanouts:extra.fanouts,audience:[...aud],instructions:$('artNotes').value,intent:autoPick.intent,funnel:autoPick.funnel,pageType:manual&&format!=='Other'?format:autoType||format,pageStatus:autoUrl?'Refresh':'New page',pageUrl:autoUrl,pov:$('artPov').value})
+ await run(e.submitter?.value||'brief',{target:$('targetQuery').value.trim(),format,secondary:sec.map(([k])=>k),entities:extra.entities,fanouts:extra.fanouts,audience:[...aud],instructions:$('artNotes').value,level:$('artLevel').value,words:(n=>n>=500&&n<=8000?n:0)(Math.round(+$('sumWords').value||0)),intent:autoPick.intent,funnel:autoPick.funnel,pageType:manual&&format!=='Other'?format:autoType||format,pageStatus:autoUrl?'Refresh':'New page',pageUrl:autoUrl,pov:$('artPov').value})
  try{localStorage.removeItem(draftKey)}catch(e){}
  buttons.forEach(b=>b.disabled=false)
  }
