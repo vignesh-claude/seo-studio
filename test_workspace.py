@@ -42,7 +42,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.fill('[name=competitors]','A\nB');p.click('.profileEdit .primary')
     p.click('#planbtn');p.wait_for_selector('#find',timeout=60000)
     for q,fmt in [('A vs B','Vs'),('B alternatives','Alternatives'),('Best HR','Listicle')]:
-        p.select_option("#mobileSteps",label="Content requirements");p.fill('#targetQuery',q)
+        p.evaluate("go('Writing desk')");p.fill('#targetQuery',q)
         assert p.get_attribute('[data-mode='+fmt+']','aria-pressed')=='true'
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         # The screen now only builds the outline; the full run is still a server action, so the test starts it directly.

@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
         p.wait_for_selector('#draft option:nth-child(2)',state='attached')
         assert len(json.loads(next(s.DATA.glob('*/project.json')).read_text())['drafts'])==2
         assert len(list((Path(tmp)/'clients').glob('*/pages/*/research/*/research.md')))==2
-        p.get_by_role('button',name='Content requirements').click()
+        p.evaluate("go('Writing desk')")
         assert p.locator('.articleCard').count()==2
         print('PASS')
     b.close();http.shutdown()

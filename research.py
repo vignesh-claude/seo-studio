@@ -61,6 +61,8 @@ def writer_input(folder,outline):
     names=['research.md','ledger.md','outline.md']
     if (folder/'browser-evidence.md').is_file():names.append('browser-evidence.md')
     if (folder/'reviews.md').is_file():names.append('reviews.md')
+    if (folder/'versus.md').is_file():names.append('versus.md')
+    if (folder/'seo.md').is_file():names.append('seo.md')
     docs={k:(folder/k).read_text(encoding='utf8') for k in names}
     if not all(v.strip() for v in docs.values()):raise ValueError('Research, ledger and outline are required before drafting.')
     return docs
