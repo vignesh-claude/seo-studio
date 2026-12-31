@@ -18,7 +18,7 @@ function compose(host){
  '</div></div><aside class="deskSide"><h3 class="deskCap">This article</h3><dl class="sumList"><div><dt>Keyword</dt><dd id="sumKw">Not chosen yet</dd></div><div><dt>Content type</dt><dd id="sumType"></dd></div><div><dt>Country</dt><dd id="sumMarket"></dd></div><div class="sumAuto sumStack"><dt>Target audience</dt><dd id="sumAud">—</dd></div><div class="sumAuto"><dt>Reading level</dt><dd id="sumLevel">—</dd></div><div class="sumAuto"><dt>Word count</dt><dd id="sumWordsOut">—</dd></div><div class="sumAuto sumStack"><details class="sumFold"><summary><span>Secondary keywords</span><b id="sumSecN">0</b></summary><dd id="sumSec">—</dd></details></div></dl><div class="kwProj" id="kwProj"></div><p class="fetchLine" id="sumFetch" hidden><i></i>Fetching details for this keyword…</p><div class="row"><button value="brief" class="primary">Build outline →</button></div><p class="hint">Next step: the content outline. You review and approve it before any research or writing starts.</p></aside></form></section>'
  const aud=new Set(),sec=[];let audTouched=false,audExtra=[],committed=''
  // Result cards fill in place, one by one, once a keyword is confirmed; a card that is still waiting shows a placeholder.
- var stage=null,stageTimer=0,volReady=false,wordsTouched=false,levelTouched=false,termFail={terms:false,ents:false}
+ var stage=null,stageTimer=0,volReady=false,wordsTouched=false,wordsTop=[],levelTouched=false,termFail={terms:false,ents:false}
  const rcEmpty=k=>k==='sec'?!sec.length:k==='fan'?!extra.fanouts.length:k==='ent'?!extra.entities.length:k==='words'?!$('sumWords').value:false
  const rcKey={type:'vol',aud:'assist',level:'assist',sec:'terms',fan:'terms',ent:'ents',words:'ents'}
  function rcMeta(k){const n=v=>v?v+' found':'None found';return k==='type'?(($('sumType')||{}).textContent||''):k==='aud'?(aud.size?aud.size+' chosen':'Every buyer'):k==='level'?$('artLevel').value:k==='sec'?n(sec.length):k==='fan'?n(typeof extra==='undefined'?0:extra.fanouts.length):k==='ent'?n(typeof extra==='undefined'?0:extra.entities.length):($('sumWords').value?(+$('sumWords').value).toLocaleString()+' words':'Set by the research')}
@@ -86,7 +86,7 @@ function compose(host){
  const busyBox=(id,on,msg)=>{const b=$(id)&&$(id).closest('.tagBox');if(!b)return;b.classList.toggle('loading',!!on);const i=b.querySelector('input');if(!i)return;i.dataset.ph=i.dataset.ph||i.placeholder;i.placeholder=on?msg:i.dataset.ph}
  const termHelp=on=>{if(!$('secHelp'))return;busyBox('secTags',on,'Fetching related searches…');busyBox('fanoutsTags',on,'Fetching fan-out queries…');busyBox('entitiesTags',on,'Reading the top-ranking pages…');$('secHelp').textContent=on?'Finding these in the search results…':termText.sec;$('fanoutsHelp').textContent=on?'Working out the follow-up searches…':termText.fanouts;$('entitiesHelp').textContent=on?'Reading the top-ranking pages…':termText.entities}
  const applyTerms=v=>{if(!$('secHelp'))return;if(v.secondary||v.variations){busyBox('secTags',0);busyBox('fanoutsTags',0);[...(v.secondary||[]),...(v.variations||[])].forEach(k=>{const had=sec.length;addSec(k,0);if(sec.length>had)sec[sec.length-1][2]=2});drawSec();$('secHelp').textContent=termText.sec;(v.fanouts||[]).forEach(t=>{if(extra.fanouts.length<12&&!extra.fanouts.some(x=>x.toLowerCase()===String(t).toLowerCase()))extra.fanouts.push(String(t))});drawExtra('fanouts');$('fanoutsHelp').textContent=termText.fanouts;loadVols(sec.map(r=>r[0]))}
-  if(v.entities){if(!wordsTouched){$('sumWords').value=v.words||'';$('wordsHelp').textContent=v.words&&(v.words_top||[]).length?'Shortest of the top '+Math.min(3,v.words_top.length)+' ranking pages: '+v.words_top.slice(0,3).map(r=>'rank '+r.rank+' '+(+r.words).toLocaleString()).join(', ')+'.':'Could not measure the ranking pages. The research sets the length.'}busyBox('entitiesTags',0);v.entities.forEach(t=>{if(extra.entities.length<20&&!extra.entities.some(x=>x.toLowerCase()===String(t).toLowerCase()))extra.entities.push(String(t))});drawExtra('entities');$('entitiesHelp').textContent=v.entities.length?termText.entities+(v.pages?' Read from '+v.pages+' pages.':''):'Could not read the ranking pages. Add your own; the research finds them later.'}}
+  if(v.entities){wordsTop=v.words_top||[];if(!wordsTouched){$('sumWords').value=v.words||'';$('wordsHelp').textContent=v.words&&(v.words_top||[]).length?'Matches the longest ranking page. Write at least '+(Math.round(v.words*.9/100)*100).toLocaleString()+' words; going over is fine. Pages: '+v.words_top.map(r=>'rank '+r.rank+' '+(+r.words).toLocaleString()).join(', ')+'.':'Could not measure the ranking pages. The research sets the length.'}busyBox('entitiesTags',0);v.entities.forEach(t=>{if(extra.entities.length<20&&!extra.entities.some(x=>x.toLowerCase()===String(t).toLowerCase()))extra.entities.push(String(t))});drawExtra('entities');$('entitiesHelp').textContent=v.entities.length?termText.entities+(v.pages?' Read from '+v.pages+' pages.':''):'Could not read the ranking pages. Add your own; the research finds them later.'}}
  const loadTerms=()=>{const q=norm($('targetQuery').value);if(demo||q.length<3||q===termsFor){stageMark('terms');stageMark('ents');return}
   for(let n=sec.length-1;n>=0;n--)if(sec[n][2]===2)sec.splice(n,1);drawSec();extra.entities=[];extra.fanouts=[];drawExtra('entities');drawExtra('fanouts');if(!wordsTouched){$('sumWords').value='';$('wordsHelp').textContent='Measured on the top-ranking pages for this keyword.'}
   if(termMemo.has(q)){termsFor=q;applyTerms(termMemo.get(q));stageMark('terms');stageMark('ents');return}
@@ -143,7 +143,7 @@ function compose(host){
  // The form survives a page refresh: everything filled for the confirmed keyword is kept in this browser until the outline is built.
  const draftKey='req-'+c.id,helpKey=()=>norm($('targetQuery').value)+'|'+c.market+'|'+format
  const saveDraft=()=>{if(demo||!$('targetQuery'))return;stageDraw();const now=$('targetQuery').value.trim();try{if(!now)return localStorage.removeItem(draftKey);if(now!==committed)return
-  localStorage.setItem(draftKey,JSON.stringify({kw:now,format,manual,aud:[...aud],audTouched,sec,entities:extra.entities,fanouts:extra.fanouts,termsFor,words:$('sumWords').value,wordsTouched,wordsHelp:$('wordsHelp').textContent,level:$('artLevel').value,levelTouched,levelHelp:$('levelHelp').textContent,notes:$('artNotes').value,pov:$('artPov').value,help:helpMemo.get(helpKey())||null}))}catch(e){}}
+  localStorage.setItem(draftKey,JSON.stringify({kw:now,format,manual,aud:[...aud],audTouched,sec,entities:extra.entities,fanouts:extra.fanouts,termsFor,words:$('sumWords').value,wordsTouched,wordsHelp:$('wordsHelp').textContent,wordsTop,level:$('artLevel').value,levelTouched,levelHelp:$('levelHelp').textContent,notes:$('artNotes').value,pov:$('artPov').value,help:helpMemo.get(helpKey())||null}))}catch(e){}}
  try{const d=demo?null:JSON.parse(localStorage.getItem(draftKey)||'null')
   if(d&&d.kw){if(d.manual&&modes.includes(d.format)){manual=true;pick(d.format)}
    $('targetQuery').value=d.kw;committed=d.kw
@@ -152,7 +152,8 @@ function compose(host){
    if(d.audTouched){audTouched=true;aud.clear();(d.aud||[]).forEach(a=>aud.add(a));drawAud()}
    Object.keys(extra).forEach(k=>{if(Array.isArray(d[k])){extra[k]=d[k].slice(0,20);drawExtra(k)}})
    if(Array.isArray(d.sec)){sec.length=0;d.sec.forEach(r=>sec.push(r));drawSec()}
-   if(d.words&&!d.wordsTouched&&/^(Typical|Matches)/.test(d.wordsHelp||'')){d.words='';d.termsFor=''}
+   if(d.words&&!d.wordsTouched&&/^(Typical|Matches the top|Shortest)/.test(d.wordsHelp||'')){d.words='';d.termsFor=''}
+   if(Array.isArray(d.wordsTop))wordsTop=d.wordsTop
    if(d.words){$('sumWords').value=d.words;wordsTouched=!!d.wordsTouched;if(d.wordsHelp)$('wordsHelp').textContent=d.wordsHelp}
    if(d.level){$('artLevel').value=d.level;levelTouched=!!d.levelTouched;if(d.levelHelp)$('levelHelp').textContent=d.levelHelp}
    termsFor=d.termsFor||'';if(termsFor===norm(d.kw))termHelp(0);else loadTerms()
@@ -166,7 +167,7 @@ function compose(host){
  e.preventDefault()
  if(!$('targetQuery').value.trim())return notify('Enter a keyword')
  buttons.forEach(b=>b.disabled=true);window.__slide=true
- await run(e.submitter?.value||'brief',{target:$('targetQuery').value.trim(),format,secondary:sec.map(([k])=>k),entities:extra.entities,fanouts:extra.fanouts,audience:[...aud],instructions:$('artNotes').value,level:$('artLevel').value,words:(n=>n>=500&&n<=8000?n:0)(Math.round(+$('sumWords').value||0)),intent:autoPick.intent,funnel:autoPick.funnel,pageType:manual&&format!=='Other'?format:autoType||format,pageStatus:autoUrl?'Refresh':'New page',pageUrl:autoUrl,pov:$('artPov').value})
+ await run(e.submitter?.value||'brief',{target:$('targetQuery').value.trim(),format,secondary:sec.map(([k])=>k),entities:extra.entities,fanouts:extra.fanouts,audience:[...aud],instructions:$('artNotes').value,level:$('artLevel').value,words:(n=>n>=500&&n<=8000?n:0)(Math.round(+$('sumWords').value||0)),wordsBy:wordsTouched?'you':'suggested',wordsTop,intent:autoPick.intent,funnel:autoPick.funnel,pageType:manual&&format!=='Other'?format:autoType||format,pageStatus:autoUrl?'Refresh':'New page',pageUrl:autoUrl,pov:$('artPov').value})
  try{localStorage.removeItem(draftKey)}catch(e){}
  buttons.forEach(b=>b.disabled=false)
  }
@@ -305,7 +306,7 @@ function runLive(x){
  const cur=steps.find(r=>r[0]==='run'),recent=keys.slice(-7).reverse()
  const bar=n=>'<div class="apSteps rvBarTop">'+['Content brief','Content outline','Content draft'].map((s,i)=>'<button type="button" disabled class="'+(i<n?'was':i===n?'on live':'')+'"><i>'+(i<n?'✓':i+1)+'</i>'+s+'</button>').join('<span></span>')+'</div>'
  const a=(x.articleInputs||{})[norm(j.target||'')]||{},pg=(x.plan?.pages||[]).find(p=>norm(p.keyword)===norm(j.target||''))
- const req=[['Primary keyword',j.target||x.domain],['Content type',a.page_type||j.format||pg?.type||'—'],['Target country',x.market],['Search intent',a.search_intent||'From the research'],['Funnel stage',a.funnel_stage||'—'],['Target length',a.target_words?(+a.target_words).toLocaleString()+' words':'Set by the research'],['Target audience',(a.audience||[]).join(', ')||'Every buyer in the brand profile'],['New or refresh',a.page_status==='Refresh'?'Refresh '+(a.existing_url||'an existing page'):'New page'],['Tone of voice',a.tone||'From the brand profile'],['Reading level',a.reading_level||'Set by the research'],['Call to action',a.cta||'From the brand profile'],['Point of view',a.pov==='I and you'?'I, my · reader as you':a.pov==='We and you'?'We, our · reader as you':a.pov||'Set by the research'],['Secondary keywords',(a.secondary_keywords||[]).join(', ')||'None given'],['Your instructions',a.instructions||'None given']]
+ const req=[['Primary keyword',j.target||x.domain],['Content type',a.page_type||j.format||pg?.type||'—'],['Target country',x.market],['Search intent',a.search_intent||'From the research'],['Funnel stage',a.funnel_stage||'—'],['Target length',a.target_words?(+a.target_words).toLocaleString()+' words'+(a.words_source==='you'?' (set by you)':' (suggested)'):'Set by the research'],['Target audience',(a.audience||[]).join(', ')||'Every buyer in the brand profile'],['New or refresh',a.page_status==='Refresh'?'Refresh '+(a.existing_url||'an existing page'):'New page'],['Tone of voice',a.tone||'From the brand profile'],['Reading level',a.reading_level||'Set by the research'],['Call to action',a.cta||'From the brand profile'],['Point of view',a.pov==='I and you'?'I, my · reader as you':a.pov==='We and you'?'We, our · reader as you':a.pov||'Set by the research'],['Secondary keywords',(a.secondary_keywords||[]).join(', ')||'None given'],['Your instructions',a.instructions||'None given']]
  if(mode!=='discovery'){
   const brief=(x.briefs||[]).filter(b=>norm(b.target||'')===norm(j.target||'')).pop(),outline=String(j.outline||brief?.outline||'')
   const heads=outline.split('\n').filter(l=>/^##? /.test(l)).map(l=>({h1:/^# /.test(l),t:l.replace(/^#+\s*/,'').split(/\s+[—–]\s+/)[0]})),h1=heads.find(h=>h.h1)?.t||j.target||'',h2=heads.filter(h=>!h.h1)
@@ -516,9 +517,10 @@ function researchSteps(b,lite){
     return '<div><b>'+esc(n)+'</b><span>'+esc(why.join(' · ')||'Named in the search results')+'</span></div>'}).join('')+'</div>'])
  }
  if(crit.length){
+  const basis=arr(b.criteriaBasis)
   const fixed=['team fit','independent reviews','pricing and contract','integrations','compliance and security','key features','ease of use and setup'],nm=v=>String(v).split(/ — | – |: /)[0],rest=v=>String(v).slice(nm(v).length).replace(/^\s*(?:—|–|:)\s*/,'')
-  steps.push(['Buyer evaluation criteria',crit.length+' criteria, the same for every brand. Vendors are checked against them after you approve the outline.',
-   '<div class="rsCrit">'+crit.map(v=>{const f=fixed.includes(nm(v).toLowerCase().trim());return '<div><b>'+esc(nm(v))+'</b>'+(f?'':'<em>from the research</em>')+'<span>'+esc(rest(v).slice(0,170))+'</span></div>'}).join('')+'</div>'])
+  steps.push(['Buyer evaluation criteria',crit.length+' criteria'+(basis.length?', taken from what the ranking pages and AI answers compare on':'')+'. Every brand is checked against the same ones after you approve the outline.',
+   '<div class="rsCrit">'+crit.map(v=>{const f=fixed.includes(nm(v).toLowerCase().trim()),bs=basis.find(r=>String(r.name||'').toLowerCase().trim()===nm(v).toLowerCase().trim());return '<div><b>'+esc(nm(v))+'</b>'+(bs?'<em'+(bs.kind==='standard'?' class="std"':'')+'>'+esc(String(bs.seen||'').slice(0,90))+'</em>':f?'':'<em>from the research</em>')+'<span>'+esc(rest(v).slice(0,170))+'</span></div>'}).join('')+'</div>'])
  }
  if(led.length){
  const urls=new Set(led.map(l=>l.url).filter(Boolean)),dates=led.map(l=>l.read_date).filter(Boolean).sort()
@@ -526,6 +528,7 @@ function researchSteps(b,lite){
  }
  steps.push(['Built the outline','The page structure for this page type, filled with the sections the ranking pages use'+(lite?'.':' and the facts found above.'),''])
  if(lite)steps.push(['Next, after you approve','Pricing, features, security and reviews are researched for each brand on its own pages, then the brief is written.',''])
+ if(lite==='parts'){const g=t=>(steps.find(s=>s[0]===t)||[])[2]||'';return {angle:grab('Angle'),gap:grab('Shared gap'),intent:grab('Intent confirmed'),format:grab('Format check'),length:grab('Length'),own:ownPage,ai:g('Checked what the AI answers recommend'),crit:g('Buyer evaluation criteria'),critN:crit.length}}
  const limits=String(b.gaps||'').split(/(?<=\.)\s+/).slice(0,3).join(' ')
  return (lite?'':'<div class="rsHead"><h3>How this outline was researched</h3><p>'+steps.length+' steps, in the order they ran.</p></div>')+'<ol class="rsSteps">'+steps.map(([t,d,x],i)=>'<li><span>'+(i+1)+'</span><div><b>'+t+'</b><p>'+d+'</p>'+x+'</div></li>').join('')+'</ol>'+
  (limits&&!lite?'<div class="rsLimits"><b>What could not be checked</b><p>'+esc(limits)+'</p></div>':'')+
